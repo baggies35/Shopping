@@ -30,7 +30,11 @@
     const key = periodKey();
     if (!Array.isArray(S.periodLists[key])) {
       // One-time migration: the legacy list belongs to whichever period was active.
-      S.periodLists[key] = tagItems(Array.isArray(S.items) ? clone(S.items) : [], key);
+      // Once lists exist per period, a new week starts with an empty list rather than
+      // a copy of whichever week was on screen before.
+      const migrating = !Object.keys(S.periodLists).length;
+      const legacy = Array.isArray(S.items) ? S.items.filter(item => !item.shoppingPeriodKey || item.shoppingPeriodKey === key) : [];
+      S.periodLists[key] = tagItems(migrating ? clone(legacy) : [], key);
     }
 
     if (loadActive) S.items = tagItems(clone(S.periodLists[key]), key);
