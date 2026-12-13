@@ -149,6 +149,9 @@ section[hidden]{display:none}
 .bc.el{box-shadow:0 0 0 3px #6be3ff,0 0 16px #6be3ff!important}
 .bc.ln{box-shadow:0 0 0 3px var(--pink),0 0 14px var(--pink)!important}
 @media (orientation:portrait){.logo{display:none}}
+.cell img,.tile .art img,.pt img,.wins img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #000b)}
+.cell img{width:98%;height:98%;max-height:100%}
+.pt img{width:44px;height:44px;flex:none}
 .floatwin{position:absolute;left:50%;top:45%;z-index:6;pointer-events:none;font-size:clamp(28px,7vh,52px);color:#fff;text-shadow:0 3px 0 #a86c00,0 0 16px #ffc531,0 0 4px #000;white-space:nowrap;opacity:0;transform:translate(-50%,-50%)}
 .floatwin.go{animation:fw 1s ease-out}
 @keyframes fw{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
@@ -393,7 +396,7 @@ const THEMES = {
   pharaoh: { name: "Pharaoh's Ways", tag: 'Multiplier wilds', bg: 'radial-gradient(ellipse at 50% 10%,#ffe08a,#e39b2d 40%,#6b2d0c)', frame: '#2fa8ff',
     p: [['eye', '#1e4fd6'], ['ankh', '#ffc531'], ['scarab', '#2fd6b0'], ['pyramid', '#f0b85a'], ['gem', '#e3263d']], sc: '#1e4fd6',
     feat: 'Wilds can carry ×2, ×3 or ×5. Multiplier wilds multiply every way they are part of. Free spins: wilds land four times as often.' },
-  legion: { name: 'Legion of Gold', tag: 'Pick your bonus', bg: 'radial-gradient(ellipse at 50% 0%,#ffcf6a,#b3261e 45%,#3d0a0a)', frame: '#ffc531',
+  legion: { img: { P1: 'art/legion/p1.webp' }, name: 'Legion of Gold', tag: 'Pick your bonus', bg: 'radial-gradient(ellipse at 50% 0%,#ffcf6a,#b3261e 45%,#3d0a0a)', frame: '#ffc531',
     p: [['helmet', '#ffc531'], ['shield', '#b3261e'], ['sword', '#d8d8e8'], ['laurel', '#2fd67b'], ['chalice', '#ffc531']], sc: '#b3261e',
     feat: 'Bonus wheel: Free Spins, Golden Spins, Shield Wall or Chariot Race. Win the race to fight in the Arena for up to 1,000× your bet.' },
   classic: { name: 'Spin Bingo', tag: 'Slots + bingo', bg: 'radial-gradient(ellipse at 50% 0%,#5fe0ff,#2f6bff 45%,#2a0d68)', frame: '#ffc531', bingo: 1,
@@ -431,6 +434,7 @@ const ORDER = ['legion', 'thunder', 'classic', 'catch', 'sugar', 'gold', 'pharao
 
 const gloss = '<path d="M10 22q0-12 12-12h56q12 0 12 12v10Q50 20 10 36z" fill="#fff" opacity=".22"/>';
 function symSvg(s, th) {
+  if (th.img && th.img[s]) return `<img src="${th.img[s]}" alt="" draggable="false">`;
   if (s[0] === 'W') {
     const m = s.length > 1 ? s.slice(1) : '';
     return `<svg viewBox="0 0 100 100"><rect x="3" y="14" width="94" height="72" rx="16" fill="${grad('#0e8a45', 'r')}" stroke="${GOLD()}" stroke-width="5"/><path d="M50 18l8 10H42zM50 82l8-10H42z" fill="${GOLD()}"/><circle cx="12" cy="50" r="4" fill="#ff3d8b"/><circle cx="88" cy="50" r="4" fill="#ff3d8b"/><text x="50" y="64" text-anchor="middle" font-family="Luckiest Guy" font-size="36" fill="none" stroke="#062a12" stroke-width="7" stroke-linejoin="round">WILD</text><text x="50" y="64" text-anchor="middle" font-family="Luckiest Guy" font-size="36" fill="${GOLD()}">WILD</text><path d="M10 28q0-10 10-10h60q10 0 10 10v4Q50 24 10 36z" fill="#fff" opacity=".2"/>${m ? `<circle cx="80" cy="18" r="17" fill="${grad('#ff3d8b')}" stroke="#fff" stroke-width="3"/><text x="80" y="26" text-anchor="middle" font-family="Luckiest Guy" font-size="21" fill="#fff" stroke="#600" stroke-width="3" paint-order="stroke">×${m}</text>` : ''}</svg>`;
