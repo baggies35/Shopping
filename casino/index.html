@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Reel Room</title>
+<meta name="claude:search" content="A play-money social casino lobby with four cascading variable-ways video slots and two slots-and-bingo games. Spin six reels of changing height for up to 200,704 ways, trigger free spins with growing multipliers, or spin numbers onto a 5x5 bingo card with jokers to climb a prize ladder. Coins are not real money.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d0846;--panel:#33127a;--panel2:#4b1fa8;--ink:#fff;--dim:#c9b8f2;--gold:#ffc531;--pink:#ff3d8b;--green:#2fd67b;--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.disp{font-family:"Luckiest Guy",Rubik,sans-serif;font-weight:400;letter-spacing:.02em}
+section{position:fixed;inset:0;display:flex;flex-direction:column;padding:var(--st) var(--sr) 0 var(--sl)}
+section[hidden]{display:none}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#3d1792,#26095c);border-bottom:2px solid #6c3be0;min-height:52px;flex:none}
+.pill{display:flex;align-items:center;gap:6px;background:#0f0330;border:2px solid #5b2cc4;border-radius:999px;padding:3px 12px 3px 4px;font-weight:800;font-size:16px;white-space:nowrap}
+.coin{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc531 45%,#c98400);box-shadow:inset 0 0 0 2px #a86c00;flex:none}
+.lvl{display:flex;align-items:center;gap:6px;flex:1;max-width:260px}
+.lvl b{background:var(--pink);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:14px;flex:none;border:2px solid #fff6}
+.xp{flex:1;height:12px;background:#0f0330;border-radius:9px;overflow:hidden;border:1px solid #5b2cc4}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22b8ff,#6be3ff);transition:width .4s}
+.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#0f0330;border:2px solid #5b2cc4;font-weight:800;flex:none}
+.icon svg{width:22px;height:22px}
+.grow{flex:1}
+
+/* lobby */
+#lobby .main{flex:1;display:flex;min-height:0}
+.side{display:flex;flex-direction:column;gap:6px;padding:10px 8px;flex:none}
+.side button{width:68px;padding:8px 0;border-radius:12px;background:#2a0d68;border:2px solid #4d22b0;font-size:12px;font-weight:600;display:grid;justify-items:center;gap:2px}
+.side button svg{width:24px;height:24px}
+.side button[aria-pressed=true]{background:var(--gold);color:#3a1600;border-color:#fff3}
+.tiles{flex:1;overflow:auto;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:calc((100% - 30px)/3.6);gap:12px;padding:12px 14px 12px 4px;scroll-snap-type:x mandatory;align-content:stretch}
+.tile{position:relative;border-radius:16px;overflow:hidden;border:3px solid #ffffff2a;box-shadow:0 6px 18px #0008;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;padding:8px;min-height:120px}
+.tile .art{position:absolute;inset:16% 12% 30%;display:grid;place-items:center}
+.tile .art svg{width:100%;height:100%;filter:drop-shadow(0 6px 10px #0009)}
+.tile h3{position:relative;margin:0;font-size:clamp(17px,2.6vw,26px);line-height:1;text-shadow:0 3px 0 #0009,0 0 12px #0008}
+.tile small{position:relative;display:block;font-size:12px;font-weight:600;opacity:.9;margin-top:3px}
+.tile .tag{position:absolute;top:8px;left:8px;background:#000a;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.04em}
+.tile .fav{position:absolute;top:4px;right:4px;width:40px;height:40px;display:grid;place-items:center}
+.tile .fav svg{width:24px;height:24px}
+.tile.big{grid-row:span 2;grid-column:span 1}
+.tile.big .art{inset:8% 8% 40%}
+.wheelbtn{position:relative;margin:6px auto 0;background:linear-gradient(#fff,#d9d9e8);color:#2a0d68;border-radius:12px;padding:10px 18px;font-weight:800;box-shadow:0 3px 0 #8a83a8}
+.wheelbtn[disabled]{opacity:.6}
+.tabs{display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:4px 10px calc(4px + var(--sb));background:linear-gradient(#26095c,#140337);border-top:2px solid #6c3be0;flex:none}
+.tabs button{display:grid;justify-items:center;gap:1px;font-size:12px;font-weight:600;padding:4px 10px;min-width:72px}
+.tabs button svg{width:28px;height:28px}
+.tabs .bonus{width:92px;height:92px;margin-top:-34px;border-radius:50%;background:conic-gradient(var(--gold) 0 12.5%,var(--pink) 0 25%,var(--gold) 0 37.5%,var(--pink) 0 50%,var(--gold) 0 62.5%,var(--pink) 0 75%,var(--gold) 0 87.5%,var(--pink) 0);border:4px solid #fff;display:grid;place-items:center;box-shadow:0 0 20px #ffc53188}
+.tabs .bonus span{background:#2a0d68;border-radius:50%;width:56px;height:56px;display:grid;place-items:center;font-size:13px;font-weight:800}
+.tabs .bonus.ready{animation:pulse 1.2s infinite}
+
+/* game screens */
+.gbar{gap:6px}
+.gbar h2{margin:0;font-size:clamp(16px,3vw,24px);line-height:1;text-shadow:0 2px 0 #0008;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.stage{flex:1;display:flex;min-height:0;padding:8px 10px calc(8px + var(--sb));gap:10px}
+.boardwrap{flex:1;display:grid;place-items:center;min-height:0;position:relative}
+.board{position:relative;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 7fr;border-radius:14px;padding:6px;gap:4px;background:#0009;border:3px solid var(--frame,#ffc531);box-shadow:0 0 0 3px #0006,0 10px 30px #000a,inset 0 0 30px #000a}
+.toprow{grid-column:2/6;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#ffffff14;border-radius:8px;overflow:hidden}
+.reels{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;min-height:0}
+.col{display:flex;flex-direction:column;overflow:hidden;border-radius:8px;background:#ffffff10;min-height:0;position:relative}
+.cell{flex:1 1 0;min-height:0;display:grid;place-items:center;position:relative}
+.cell svg{width:88%;height:88%;max-height:100%;filter:drop-shadow(0 2px 2px #0008);overflow:visible}
+.col.spin .strip{display:flex;flex-direction:column;animation:roll .18s linear infinite;filter:blur(2px)}
+.col.spin .strip .cell{flex:none}
+@keyframes roll{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+.cell.land{animation:land .28s ease-out}
+@keyframes land{0%{transform:translateY(-30%)}70%{transform:translateY(6%)}100%{transform:none}}
+.cell.drop{animation:drop .35s cubic-bezier(.3,1.4,.6,1) both;animation-delay:var(--d,0s)}
+@keyframes drop{from{transform:translateY(-160%);opacity:0}to{transform:none;opacity:1}}
+.cell.win{animation:winp .55s ease-in-out infinite alternate;z-index:2}
+.cell.win::before{content:"";position:absolute;inset:2px;border-radius:8px;background:radial-gradient(#fff6,#ffc53133 60%,transparent 70%);box-shadow:0 0 0 2px var(--gold)}
+@keyframes winp{to{transform:scale(1.1)}}
+.cell.pop{animation:pop .25s ease-in forwards}
+@keyframes pop{to{transform:scale(0);opacity:0}}
+.cell.glow{animation:winp .4s ease-in-out infinite alternate}
+.wm{position:absolute;right:4%;bottom:4%;background:var(--pink);border-radius:6px;padding:0 4px;font:800 clamp(9px,1.6vh,14px) Rubik;border:1px solid #fff}
+.ways{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);font-size:clamp(14px,2.6vh,20px);white-space:nowrap;color:var(--gold);text-shadow:0 2px 0 #000}
+.ctl{width:min(34%,240px);display:flex;flex-direction:column;gap:8px;justify-content:center;align-items:stretch;flex:none}
+.msg{min-height:58px;background:#000a;border-radius:12px;padding:6px 10px;text-align:center;display:grid;align-content:center;border:2px solid #ffffff22}
+.msg b{font-size:clamp(18px,3.2vh,26px);color:var(--gold);line-height:1.1}
+.msg span{font-size:12px;color:#e8dcff}
+.fsbar{display:none;background:linear-gradient(90deg,#ff3d8b,#ff8a3d);border-radius:12px;padding:6px 10px;text-align:center;font-weight:800;border:2px solid #fff6}
+.fsbar.on{display:block}
+.mult{display:none;align-self:center;font-size:24px;background:#000a;border:2px solid var(--gold);color:var(--gold);border-radius:12px;padding:4px 14px}
+.mult.on{display:block}
+.betrow{display:flex;align-items:center;gap:6px}
+.betrow button{width:44px;height:44px;border-radius:50%;background:var(--panel2);border:2px solid #fff4;font-size:24px;font-weight:800;flex:none}
+.betrow div{flex:1;text-align:center;background:#000a;border-radius:10px;padding:4px;border:2px solid #ffffff22}
+.betrow div small{display:block;font-size:11px;color:var(--dim)}
+.betrow div b{font-size:17px}
+.spinbtn{flex:none;align-self:center;width:clamp(76px,19vh,110px);height:clamp(76px,19vh,110px);border-radius:50%;background:radial-gradient(circle at 40% 30%,#7dff9e,#16b35a 60%,#0a7a3a);border:4px solid #fff;box-shadow:0 6px 0 #075a2a,0 0 24px #2fd67b66;display:grid;place-items:center;font-size:clamp(18px,3.4vh,24px)}
+.spinbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #075a2a}
+.spinbtn[disabled]{filter:grayscale(.7) brightness(.7)}
+.spinbtn.stop{background:radial-gradient(circle at 40% 30%,#ff9aa8,#e0203d 60%,#8a0a1d);box-shadow:0 6px 0 #5c0614}
+.row{display:flex;gap:6px}
+.row button,.btn{flex:1;min-height:44px;border-radius:12px;background:var(--panel2);border:2px solid #fff3;font-weight:800;font-size:13px;padding:4px 8px}
+.row button[aria-pressed=true]{background:var(--gold);color:#3a1600}
+.btn.gold{background:linear-gradient(#ffd85c,#f0a500);color:#3a1600}
+.btn.pink{background:linear-gradient(#ff6aa5,#e0206b)}
+.wins{font-size:12px;color:#e8dcff;max-height:4.5em;overflow:hidden;text-align:center}
+
+/* bingo */
+.bstage{flex:1;display:flex;min-height:0;padding:8px 10px calc(8px + var(--sb));gap:12px;align-items:center;justify-content:center}
+.bcard{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px;border-radius:16px;background:#0009;border:3px solid var(--gold);box-shadow:0 10px 30px #000a}
+.breel{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:6px;padding:5px;border-radius:12px;background:linear-gradient(#fff,#d7d2ea)}
+.rc{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;background:#fff;color:#2a0d68;font:400 clamp(18px,5vh,34px) "Luckiest Guy";box-shadow:inset 0 -4px 0 #0002;overflow:hidden}
+.rc svg{width:80%;height:80%}
+.rc.spin{animation:shake .1s infinite;color:#9b8cc4}
+@keyframes shake{50%{transform:translateY(-6%)}}
+.bc{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:linear-gradient(#6b3ad6,#4b1fa8);font:400 clamp(18px,5vh,32px) "Luckiest Guy";position:relative;border:2px solid #ffffff30;text-shadow:0 2px 0 #0007}
+.bc.m{background:radial-gradient(circle,#ffe27a,#ffb300 60%,#d48600);color:#5a2300;text-shadow:none;animation:stamp .3s ease-out}
+.bc.ln{box-shadow:0 0 0 3px var(--pink),0 0 14px var(--pink)}
+.bc.el{box-shadow:0 0 0 3px #6be3ff,0 0 16px #6be3ff;animation:winp .5s infinite alternate;cursor:pointer}
+@keyframes stamp{from{transform:scale(1.4)}}
+.ladder{display:flex;flex-direction:column-reverse;gap:3px;width:min(30%,210px);flex:none}
+.ladder div{display:flex;justify-content:space-between;padding:3px 10px;border-radius:8px;background:#ffffff12;font-size:clamp(11px,2.1vh,14px);font-weight:600}
+.ladder div.got{background:linear-gradient(90deg,#ffc531,#ff8a3d);color:#3a1600}
+.ladder div.next{box-shadow:inset 0 0 0 2px var(--gold)}
+.bctl{width:min(30%,220px);display:flex;flex-direction:column;gap:8px;flex:none}
+.spinsleft{text-align:center;font-size:clamp(22px,4vh,32px);color:var(--gold)}
+.spinsleft small{display:block;font:600 12px Rubik;color:var(--dim)}
+
+/* overlays */
+.ov{position:fixed;inset:0;background:#0a0220d9;display:grid;place-items:center;z-index:50;padding:16px;animation:fade .2s}
+.ov[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.box{background:linear-gradient(#4b1fa8,#2a0d68);border:3px solid var(--gold);border-radius:20px;padding:20px;max-width:min(560px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 0 60px #ffc53155}
+.box h2{margin:0 0 6px;font-size:clamp(28px,6vw,44px);line-height:1.05;color:var(--gold);text-shadow:0 3px 0 #000}
+.box p{margin:6px 0;color:#eee}
+.box .big{font-size:clamp(34px,8vw,60px);color:#fff;text-shadow:0 4px 0 #000,0 0 20px var(--gold)}
+.box .acts{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.box .acts .btn{flex:0 1 auto;min-width:120px}
+.pt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;text-align:left;margin:10px 0}
+.pt div{display:flex;gap:8px;align-items:center;background:#0005;border-radius:10px;padding:6px}
+.pt svg{width:44px;height:44px;flex:none}
+.pt span{font-size:12px;line-height:1.35}
+.info{text-align:left;font-size:14px}
+.info li{margin:4px 0}
+.wheel{width:min(70vmin,320px);aspect-ratio:1;margin:8px auto;position:relative}
+.wheel svg{width:100%;height:100%;transition:transform 4s cubic-bezier(.15,.7,.1,1)}
+.wheel::after{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);border:14px solid transparent;border-top:24px solid #fff;filter:drop-shadow(0 2px 2px #000)}
+.toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;font-size:clamp(30px,7vw,54px);color:var(--gold);text-shadow:0 4px 0 #000,0 0 18px #ff3d8b;pointer-events:none;animation:toast 1.4s ease-out forwards;white-space:nowrap}
+@keyframes toast{0%{transform:translate(-50%,20px) scale(.6);opacity:0}20%{transform:translate(-50%,0) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-30px);opacity:0}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.note{font-size:11px;color:var(--dim);text-align:center}
+
+@media (orientation:portrait){
+  #lobby .main{flex-direction:column}
+  .side{flex-direction:row;justify-content:center;padding:8px}
+  .side button{width:auto;flex:1;max-width:96px}
+  .tiles{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(170px,auto);padding:4px 12px 16px;scroll-snap-type:none}
+  .tile.big{grid-column:1/-1;grid-row:span 1;min-height:220px}
+  .stage{flex-direction:column}
+  .ctl{width:100%;display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"msg msg msg" "fs fs fs" "bet spin side" "wins wins wins";align-items:center}
+  .ctl .msg{grid-area:msg}.ctl .fsbar{grid-area:fs}.ctl .mult{position:absolute;top:60px;right:14px}
+  .ctl .betrow{grid-area:bet;flex-direction:column}.ctl .spinbtn{grid-area:spin}.ctl .sidebtns{grid-area:side;flex-direction:column}.ctl .wins{grid-area:wins}
+  .bstage{flex-direction:column;justify-content:flex-start;overflow:auto}
+  .bcard{width:min(100%,440px)}
+  .ladder{width:100%;max-width:440px;display:grid;grid-template-columns:repeat(4,1fr);direction:rtl}
+  .ladder div{direction:ltr;flex-direction:column;align-items:center;padding:3px}
+  .bctl{width:100%;max-width:440px}
+  .lvl{display:none}
+}
+@media (orientation:landscape){.bstage{align-items:stretch}.bcard{height:100%;aspect-ratio:.84;grid-template-rows:auto repeat(5,minmax(0,1fr));align-self:center}.bc,.rc{aspect-ratio:auto}.rc{height:clamp(40px,13vh,80px)}.ladder,.bctl{align-self:center}}
+@media (orientation:landscape) and (max-height:430px){.ctl{gap:5px}.msg{min-height:44px;padding:3px 8px}.fsbar{padding:3px 8px;font-size:13px}.mult{font-size:18px;padding:2px 10px}.spinbtn{width:clamp(64px,19vh,96px);height:clamp(64px,19vh,96px)}.wins{display:none}.betrow button{width:40px;height:40px}.row button{min-height:40px}.tabs button{min-width:60px}.tabs .bonus{width:78px;height:78px}.bar{min-height:46px;padding:3px 10px}.icon{width:40px;height:40px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="lobby">
+  <div class="bar">
+    <div class="pill"><span class="coin"></span><span id="bal">0</span></div>
+    <div class="lvl"><b id="lvl">1</b><div class="xp"><i id="xp"></i></div></div>
+    <span class="grow"></span>
+    <button class="icon" id="sndL" aria-label="Sound on or off"></button>
+  </div>
+  <div class="main">
+    <nav class="side" aria-label="Filter games">
+      <button data-f="all" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor"/></svg>All</button>
+      <button data-f="fav" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21 3.5 12.5a5 5 0 0 1 8.5-6 5 5 0 0 1 8.5 6z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Fav</button>
+      <button data-f="slot" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2"/></svg>Ways</button>
+      <button data-f="bingo" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">75</text></svg>Bingo</button>
+    </nav>
+    <div class="tiles" id="tiles"></div>
+  </div>
+  <nav class="tabs">
+    <button id="statsBtn"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Stats</button>
+    <button class="bonus" id="bonusBtn" aria-label="Bonus wheel"><span id="bonusT">BONUS</span></button>
+    <button id="topBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffc531"/><path d="M12 7v10M7 12h10" stroke="#3a1600" stroke-width="2.6" stroke-linecap="round"/></svg>Top up</button>
+  </nav>
+</section>
+
+<section id="slot" hidden>
+  <div class="bar gbar">
+    <button class="icon" data-back aria-label="Back to lobby"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button>
+    <h2 class="disp" id="sTitle"></h2>
+    <span class="grow"></span>
+    <div class="pill"><span class="coin"></span><span class="balv">0</span></div>
+    <button class="icon" id="sInfo" aria-label="Rules and paytable">i</button>
+    <button class="icon" id="sndS" aria-label="Sound on or off"></button>
+  </div>
+  <div class="stage">
+    <div class="boardwrap" id="bw">
+      <div class="board" id="board">
+        <div class="ways disp" id="ways"></div>
+        <div class="toprow" id="toprow"></div>
+        <div class="reels" id="reels"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="msg" id="smsg"><b class="disp">Good luck!</b><span>Tap spin to play</span></div>
+      <div class="fsbar" id="fsbar"></div>
+      <div class="mult disp" id="mult"></div>
+      <div class="betrow"><button id="betD" aria-label="Lower bet">−</button><div><small>Total bet</small><b id="betV"></b></div><button id="betU" aria-label="Raise bet">+</button></div>
+      <button class="spinbtn disp" id="spin" aria-label="Spin">SPIN</button>
+      <div class="row sidebtns"><button id="auto" aria-pressed="false">AUTO</button><button id="turbo" aria-pressed="false">TURBO</button><button id="buy">BUY</button></div>
+      <div class="wins" id="wl"></div>
+    </div>
+  </div>
+</section>
+
+<section id="bingo" hidden>
+  <div class="bar gbar">
+    <button class="icon" data-back aria-label="Back to lobby"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button>
+    <h2 class="disp" id="bTitle"></h2>
+    <span class="grow"></span>
+    <div class="pill"><span class="coin"></span><span class="balv">0</span></div>
+    <button class="icon" id="bInfo" aria-label="Rules">i</button>
+    <button class="icon" id="sndB" aria-label="Sound on or off"></button>
+  </div>
+  <div class="bstage">
+    <div class="ladder" id="ladder"></div>
+    <div class="bcard" id="bcard"><div class="breel" id="breel"></div><div id="bgrid" style="display:contents"></div></div>
+    <div class="bctl">
+      <div class="spinsleft disp" id="bleft"></div>
+      <div class="msg" id="bmsg"><b class="disp">Spin Bingo</b><span>Match numbers to make lines</span></div>
+      <div class="betrow" id="bbet"><button id="bbetD" aria-label="Lower bet">−</button><div><small>Bet</small><b id="bbetV"></b></div><button id="bbetU" aria-label="Raise bet">+</button></div>
+      <button class="spinbtn disp" id="bspin">PLAY</button>
+      <button class="btn pink" id="bextra" hidden></button>
+      <button class="btn" id="bauto" hidden>Auto-place jokers</button>
+    </div>
+  </div>
+</section>
+
+<div class="ov" id="ov" hidden><div class="box" id="ovb"></div></div>
+
+<script src="engine.js"></script>
+<script src="games.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('en-GB');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+/* ---------- saved state ---------- */
+const KEY = 'reelroom.v1';
+const DEF = { bal: 1000000, xp: 0, lvl: 1, favs: [], lastBonus: 0, snd: true, turbo: false, bets: {}, st: { spins: 0, wag: 0, won: 0, best: 0, bestGame: '', fs: 0 } };
+let P;
+try { P = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); P.st = Object.assign({}, DEF.st, P.st); } catch (e) { P = structuredClone(DEF); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+
+/* ---------- sound ---------- */
+let AC;
+function tone(f, d = .08, type = 'square', v = .05, at = 0) {
+  if (!P.snd) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const sfx = {
+  stop: () => tone(120, .07, 'triangle', .12),
+  pop: () => tone(700 + Math.random() * 300, .06, 'sine', .08),
+  win: () => [523, 659, 784].forEach((f, i) => tone(f, .12, 'square', .04, i * .07)),
+  big: () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .18, 'square', .05, i * .1)),
+  scat: () => tone(1200, .15, 'sine', .08),
+  click: () => tone(400, .03, 'square', .03),
+  mark: () => tone(880, .08, 'sine', .07),
+  devil: () => tone(90, .3, 'sawtooth', .06),
+};
+const sndIcon = () => P.snd ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8q3 4 0 8M18.5 5.5q5.5 6.5 0 13" stroke="currentColor" stroke-width="2" fill="currentColor" fill-rule="evenodd"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.4"/></svg>';
+function paintSnd() { for (const id of ['#sndL', '#sndS', '#sndB']) $(id).innerHTML = sndIcon(); }
+for (const id of ['#sndL', '#sndS', '#sndB']) $(id).onclick = () => { P.snd = !P.snd; save(); paintSnd(); sfx.click(); };
+
+/* ---------- symbol art ---------- */
+const sk = 'stroke="#0006" stroke-width="3" stroke-linejoin="round"';
+const SH = {
+  bolt: c => `<path d="M60 6 20 56h26l-8 38 42-54H54z" fill="${c}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`,
+  crown: c => `<path d="M14 72 18 28l20 20 12-28 12 28 20-20 4 44z" fill="${c}" ${sk}/><rect x="12" y="70" width="76" height="14" rx="4" fill="${c}" ${sk}/><circle cx="50" cy="58" r="7" fill="#e3263d"/><circle cx="30" cy="62" r="4.5" fill="#2fa8ff"/><circle cx="70" cy="62" r="4.5" fill="#2fa8ff"/>`,
+  chalice: c => `<path d="M24 12h52q2 44-26 48Q22 56 24 12z" fill="${c}" ${sk}/><rect x="45" y="58" width="10" height="20" fill="${c}"/><path d="M26 90q24-20 48 0z" fill="${c}" ${sk}/><circle cx="50" cy="32" r="8" fill="#2fd67b" stroke="#fff8" stroke-width="2"/>`,
+  helmet: c => `<path d="M50 6c20-6 36 4 40 18-14-8-28-6-40 2z" fill="#e3263d"/><path d="M18 76V48a32 32 0 0 1 64 0v28H62V54H38v22z" fill="${c}" ${sk}/><path d="M50 18v24" stroke="#0004" stroke-width="5"/>`,
+  ring: c => `<circle cx="50" cy="62" r="25" fill="none" stroke="${c}" stroke-width="10"/><path d="M34 20h32l8 12-24 20-24-20z" fill="#6be3ff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`,
+  gem: c => `<path d="M16 38 33 14h34l17 24-34 50z" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 38h68M33 14l9 24 8 50 8-50 9-24" stroke="#fff8" stroke-width="2.5" fill="none"/>`,
+  fish: c => `<path d="M10 50q28-32 62 0-34 32-62 0z" fill="${c}" ${sk}/><path d="M70 50 94 30v40z" fill="${c}" ${sk}/><circle cx="27" cy="45" r="5" fill="#fff"/><circle cx="28" cy="45" r="2.4" fill="#000"/><path d="M42 36q7 14 0 28M52 38q6 12 0 24" stroke="#0004" stroke-width="3" fill="none"/>`,
+  hook: c => `<circle cx="56" cy="12" r="7" fill="none" stroke="${c}" stroke-width="6"/><path d="M56 19v48a18 18 0 1 1-34-8" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/><path d="M14 58l9-14 8 15z" fill="${c}"/>`,
+  bobber: c => `<path d="M50 4v18" stroke="#222" stroke-width="5"/><circle cx="50" cy="56" r="32" fill="#fff"/><path d="M18 56a32 32 0 0 1 64 0z" fill="${c}"/><circle cx="50" cy="56" r="32" fill="none" stroke="#0006" stroke-width="3"/><rect x="18" y="52" width="64" height="8" fill="#222"/>`,
+  anchor: c => `<circle cx="50" cy="17" r="9" fill="none" stroke="${c}" stroke-width="7"/><path d="M50 26v62M28 42h44M14 60q4 30 36 30t36-30" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`,
+  lolly: c => `<rect x="45" y="58" width="10" height="38" rx="4" fill="#f4f0ff"/><circle cx="50" cy="38" r="32" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M50 38m-20 0a20 20 0 1 0 20-20a14 14 0 1 0 12 14a8 8 0 1 0-8 6" fill="none" stroke="#fff" stroke-width="5"/>`,
+  wrap: c => `<path d="M4 30 26 50 4 70zM96 30 74 50l22 20z" fill="${c}" ${sk}/><ellipse cx="50" cy="50" rx="30" ry="24" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M32 40q18 24 36 0M32 58q18-20 36 0" stroke="#fff9" stroke-width="4" fill="none"/>`,
+  heart: c => `<path d="M50 90 12 52a21 21 0 0 1 38-30 21 21 0 0 1 38 30z" fill="${c}" stroke="#fff" stroke-width="3"/><ellipse cx="33" cy="38" rx="8" ry="5" fill="#fff9" transform="rotate(-30 33 38)"/>`,
+  star: c => `<path d="M50 6l13 27 29 4-21 21 5 29-26-14-26 14 5-29L8 37l29-4z" fill="${c}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`,
+  cup: c => `<path d="M22 50h56l-8 40H30z" fill="#f4f0ff" ${sk}/><path d="M30 50v40M42 50v40M54 50v40M66 50v40" stroke="#0002" stroke-width="3"/><path d="M18 52q-4-26 22-24 4-16 20-12 22 2 22 36z" fill="${c}" stroke="#fff" stroke-width="3"/><circle cx="52" cy="14" r="7" fill="#e3263d"/>`,
+  ankh: c => `<ellipse cx="50" cy="27" rx="14" ry="19" fill="none" stroke="${c}" stroke-width="10"/><path d="M50 46v46M24 52h52" stroke="${c}" stroke-width="11" stroke-linecap="round"/>`,
+  eye: c => `<path d="M8 46q42-36 84 0-42 32-84 0z" fill="#fff" stroke="${c}" stroke-width="6"/><circle cx="50" cy="46" r="13" fill="${c}"/><circle cx="50" cy="46" r="5" fill="#000"/><path d="M40 62 32 88M52 62q10 22 26 18" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+  pyramid: c => `<path d="M50 10 92 86H8z" fill="${c}"/><path d="M50 10 68 86h24z" fill="#0003"/><path d="M30 46h40M20 66h60" stroke="#0003" stroke-width="2.5"/><path d="M50 10 92 86H8z" fill="none" ${sk}/>`,
+  shield: c => `<path d="M50 6 88 18v30q0 32-38 48Q12 80 12 48V18z" fill="${c}" stroke="#ffc531" stroke-width="5" stroke-linejoin="round"/><path d="M50 22v58M28 44h44" stroke="#ffc531" stroke-width="6"/><circle cx="50" cy="44" r="9" fill="#ffc531"/>`,
+  sword: c => `<path d="M50 4 58 16v52H42V16z" fill="${c}" stroke="#fff" stroke-width="2.5"/><rect x="26" y="66" width="48" height="9" rx="4" fill="#ffc531" stroke="#7a4a00" stroke-width="2"/><rect x="45" y="75" width="10" height="16" fill="#7a3b12"/><circle cx="50" cy="94" r="5" fill="#ffc531"/>`,
+  laurel: c => `<path d="M50 90C20 80 12 50 22 18M50 90c30-10 38-40 28-72" stroke="${c}" stroke-width="5" fill="none"/>${[0, 1, 2, 3, 4].map(i => `<ellipse cx="${20 + i * 1.5}" cy="${78 - i * 14}" rx="10" ry="5" fill="${c}" transform="rotate(${-40 - i * 8} ${20 + i * 1.5} ${78 - i * 14})"/><ellipse cx="${80 - i * 1.5}" cy="${78 - i * 14}" rx="10" ry="5" fill="${c}" transform="rotate(${40 + i * 8} ${80 - i * 1.5} ${78 - i * 14})"/>`).join('')}`,
+  scarab: c => `<path d="M30 44 12 34M28 60H8M30 76l-14 12M70 44l18-10M72 60h20M70 76l14 12" stroke="#3a2a00" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="22" ry="28" fill="${c}" ${sk}/><circle cx="50" cy="24" r="11" fill="${c}" ${sk}/><path d="M50 32v54" stroke="#0005" stroke-width="3"/>`,
+};
+const LOWC = { A: '#ff4d6d', K: '#3db6ff', Q: '#b26bff', J: '#2fd67b', T: '#ffa133' };
+function low(s) {
+  const t = s === 'T' ? '10' : s;
+  return `<svg viewBox="0 0 100 100"><text x="50" y="${s === 'T' ? 70 : 74}" text-anchor="middle" font-family="Luckiest Guy" font-size="${s === 'T' ? 52 : 66}" fill="${LOWC[s]}" stroke="#fff" stroke-width="5" paint-order="stroke">${t}</text></svg>`;
+}
+
+/* ---------- game catalogue ---------- */
+const THEMES = {
+  thunder: { name: 'Halls of Thunder', tag: 'Rising multiplier', bg: 'radial-gradient(ellipse at 50% 0%,#ff9a3d 0%,#b8336a 35%,#3b0f6b 75%)', frame: '#ffc531',
+    p: [['bolt', '#ffd400'], ['crown', '#ffc531'], ['helmet', '#d8d8e8'], ['chalice', '#ff9d2e'], ['ring', '#ffc531']], sc: '#ffd400',
+    feat: 'Free spins: every cascade adds +1 to a multiplier that never resets until the feature ends.' },
+  catch: { name: 'Big Catch Ways', tag: 'Wild-packed free spins', bg: 'linear-gradient(#5fd3ff 0%,#1a7fd1 45%,#0a3a7a 100%)', frame: '#ffffff',
+    p: [['fish', '#ffb300'], ['fish', '#3db6ff'], ['bobber', '#e3263d'], ['hook', '#d8d8e8'], ['anchor', '#2a2a40']], sc: '#ff7a00',
+    feat: 'Free spins: wilds land five times as often, and the multiplier climbs +1 on every cascade within a spin.' },
+  sugar: { name: 'Sugar Cascade', tag: 'Multiplier on every cascade', bg: 'radial-gradient(ellipse at 50% 20%,#ffd1ec,#ff7bc0 45%,#a8237a)', frame: '#ffffff',
+    p: [['lolly', '#ff3d8b'], ['heart', '#e3263d'], ['wrap', '#7a5cff'], ['star', '#ffc531'], ['cup', '#2fd67b']], sc: '#ff3d8b',
+    feat: 'Base game: each cascade in a spin adds +1 to the multiplier. Free spins: the multiplier never resets.' },
+  pharaoh: { name: "Pharaoh's Ways", tag: 'Multiplier wilds', bg: 'radial-gradient(ellipse at 50% 10%,#ffe08a,#e39b2d 40%,#6b2d0c)', frame: '#2fa8ff',
+    p: [['eye', '#1e4fd6'], ['ankh', '#ffc531'], ['scarab', '#2fd6b0'], ['pyramid', '#f0b85a'], ['gem', '#e3263d']], sc: '#1e4fd6',
+    feat: 'Wilds can carry ×2, ×3 or ×5. Multiplier wilds multiply every way they are part of. Free spins: wilds land four times as often.' },
+  legion: { name: 'Legion of Gold', tag: 'Pick your bonus', bg: 'radial-gradient(ellipse at 50% 0%,#ffcf6a,#b3261e 45%,#3d0a0a)', frame: '#ffc531',
+    p: [['helmet', '#ffc531'], ['shield', '#b3261e'], ['sword', '#d8d8e8'], ['laurel', '#2fd67b'], ['chalice', '#ffc531']], sc: '#b3261e',
+    feat: 'Free spins: choose Legion, Centurion or Emperor. Each pays about the same on average. Legion gives steady wins, Emperor is the big gamble.' },
+  classic: { name: 'Spin Bingo', tag: 'Slots + bingo', bg: 'radial-gradient(ellipse at 50% 0%,#5fe0ff,#2f6bff 45%,#2a0d68)', frame: '#ffc531', bingo: 1,
+    feat: '10 spins to mark a 5×5 card. Jokers let you choose any number in their column.' },
+  gold: { name: 'Spin Bingo Gold', tag: '5,000× full house', bg: 'radial-gradient(ellipse at 50% 0%,#fff1a8,#ffb300 40%,#8a3d00)', frame: '#ffffff', bingo: 1,
+    feat: '8 spins, but far more jokers and super jokers, and a 5,000× full house.' },
+};
+const ORDER = ['legion', 'thunder', 'classic', 'catch', 'sugar', 'gold', 'pharaoh'];
+
+function symSvg(s, th) {
+  if (s[0] === 'W') {
+    const m = s.length > 1 ? s.slice(1) : '';
+    return `<svg viewBox="0 0 100 100"><rect x="4" y="20" width="92" height="60" rx="14" fill="#2fd67b" stroke="#fff" stroke-width="4"/><rect x="10" y="26" width="80" height="48" rx="10" fill="#0e8a45"/><text x="50" y="66" text-anchor="middle" font-family="Luckiest Guy" font-size="34" fill="#fff" stroke="#063" stroke-width="3" paint-order="stroke">WILD</text>${m ? `<circle cx="82" cy="20" r="17" fill="#ff3d8b" stroke="#fff" stroke-width="3"/><text x="82" y="28" text-anchor="middle" font-family="Luckiest Guy" font-size="22" fill="#fff">×${m}</text>` : ''}</svg>`;
+  }
+  if (s === 'S') return `<svg viewBox="0 0 100 100"><path d="M50 2l10 24 26-8-10 25 22 13-24 12 6 26-26-10-14 22-12-22-26 8 8-26L2 54l22-12-10-24 26 8z" fill="${th.sc}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><text x="50" y="50" text-anchor="middle" font-family="Luckiest Guy" font-size="21" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">FREE</text><text x="50" y="70" text-anchor="middle" font-family="Luckiest Guy" font-size="17" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">SPINS</text></svg>`;
+  if (s[0] === 'P') { const [shape, c] = th.p[+s[1] - 1]; return `<svg viewBox="0 0 100 100">${SH[shape](c)}</svg>`; }
+  return low(s);
+}
+const RANDSYM = ['P1', 'P2', 'P3', 'P4', 'P5', 'A', 'K', 'Q', 'J', 'T', 'A', 'K', 'Q', 'J', 'T'];
+
+/* ---------- player / economy ---------- */
+const BETS = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+const lvlNeed = l => Math.round(50000 * Math.pow(l, 1.5));
+function paintBal() { for (const e of document.querySelectorAll('#bal,.balv')) e.textContent = fmt(P.bal); }
+function paintLvl() { $('#lvl').textContent = P.lvl; $('#xp').style.width = Math.min(100, P.xp / lvlNeed(P.lvl) * 100) + '%'; }
+function wager(b, game) {
+  P.bal -= b; P.st.spins++; P.st.wag += b; P.xp += b;
+  while (P.xp >= lvlNeed(P.lvl)) { P.xp -= lvlNeed(P.lvl); P.lvl++; const g = 20000 * P.lvl; P.bal += g; toast('LEVEL ' + P.lvl + '!'); setTimeout(() => toast('+' + fmt(g)), 1300); }
+  paintBal(); paintLvl(); save();
+}
+function credit(w, game) {
+  if (w <= 0) return;
+  P.bal += w; P.st.won += w;
+  if (w > P.st.best) { P.st.best = w; P.st.bestGame = THEMES[game].name; }
+  paintBal(); save();
+}
+function toast(t) {
+  const d = document.createElement('div'); d.className = 'toast disp'; d.textContent = t;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1500);
+}
+
+/* ---------- overlays ---------- */
+function modal(html, buttons, opts = {}) {
+  return new Promise(res => {
+    $('#ovb').innerHTML = html + (buttons.length ? `<div class="acts">${buttons.map((b, i) => `<button class="btn ${b.cls || 'gold'}" data-i="${i}">${b.t}</button>`).join('')}</div>` : '');
+    $('#ov').hidden = false;
+    const done = v => { $('#ov').hidden = true; clearTimeout(tm); res(v); };
+    $('#ovb').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { sfx.click(); done(buttons[+b.dataset.i].v); });
+    const tm = opts.auto ? setTimeout(() => done(buttons[0] && buttons[0].v), opts.auto) : 0;
+    if (opts.bg !== false) $('#ov').onclick = e => { if (e.target.id === 'ov' && !buttons.length) done(); };
+  });
+}
+async function bigWin(win, bet) {
+  const x = win / bet;
+  const tier = x >= 100 ? 'EPIC WIN' : x >= 50 ? 'MEGA WIN' : x >= 25 ? 'SUPER WIN' : 'BIG WIN';
+  sfx.big();
+  const p = modal(`<h2 class="disp">${tier}</h2><div class="big disp" id="cu">0</div><p>${x.toFixed(1)}× your bet</p>`, [{ t: 'Collect', v: 1 }], { auto: auto.n > 0 || fsActive() ? 3500 : 0 });
+  const el = $('#cu'), t0 = performance.now(), dur = Math.min(3000, 800 + x * 20);
+  const tick = t => { const k = Math.min(1, (t - t0) / dur); if (el.isConnected) { el.textContent = fmt(win * k); if (k < 1) requestAnimationFrame(tick); } };
+  requestAnimationFrame(tick);
+  await p;
+}
+
+/* ---------- lobby ---------- */
+let filter = 'all';
+function tileArt(id) {
+  const th = THEMES[id];
+  if (th.bingo) return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="${id === 'gold' ? '#ffb300' : '#2f6bff'}" stroke-width="8"/><circle cx="50" cy="50" r="30" fill="${id === 'gold' ? '#ffc531' : '#ff3d8b'}"/><text x="50" y="62" text-anchor="middle" font-family="Luckiest Guy" font-size="34" fill="#fff" stroke="#0006" stroke-width="3" paint-order="stroke">${id === 'gold' ? 'J' : '75'}</text></svg>`;
+  return symSvg('P1', th);
+}
+function renderTiles() {
+  const list = ORDER.filter(id => filter === 'all' || (filter === 'fav' ? P.favs.includes(id) : filter === 'bingo' ? THEMES[id].bingo : !THEMES[id].bingo));
+  const ready = bonusLeft() <= 0;
+  const big = filter === 'all' ? `<div class="tile big" style="background:radial-gradient(circle at 50% 30%,#ff6ad5,#7a2bd6 50%,#2a0d68)"><span class="tag">DAILY</span><div class="art"><svg viewBox="0 0 100 100">${wheelSvg(true)}</svg></div><h3 class="disp">Bonus Wheel</h3><small id="bigT">${ready ? 'Ready to spin!' : 'Next spin in ' + hms(bonusLeft())}</small><button class="wheelbtn" id="bigW">${ready ? 'SPIN THE WHEEL' : 'COMING SOON'}</button></div>` : '';
+  $('#tiles').innerHTML = big + (list.length ? list.map(id => {
+    const th = THEMES[id], f = P.favs.includes(id);
+    return `<div class="tile" data-g="${id}" role="button" tabindex="0" style="background:${th.bg}"><span class="tag">${th.bingo ? 'BINGO' : 'WAYS'}</span><button class="fav" data-f="${id}" aria-label="Favourite"><svg viewBox="0 0 24 24"><path d="M12 21 3.5 12.5a5 5 0 0 1 8.5-6 5 5 0 0 1 8.5 6z" fill="${f ? '#ff3d8b' : 'none'}" stroke="#fff" stroke-width="2.2"/></svg></button><div class="art">${tileArt(id)}</div><h3 class="disp">${th.name}</h3><small>${th.tag}</small></div>`;
+  }).join('') : `<p style="padding:20px">Tap the heart on a game to add it here.</p>`);
+  const bw = $('#bigW'); if (bw) bw.onclick = spinWheel;
+}
+$('#tiles').addEventListener('click', e => {
+  const f = e.target.closest('[data-f]');
+  if (f) { const id = f.dataset.f; P.favs = P.favs.includes(id) ? P.favs.filter(x => x !== id) : P.favs.concat(id); save(); renderTiles(); return; }
+  const t = e.target.closest('[data-g]'); if (t) { sfx.click(); open(t.dataset.g); }
+});
+$('#tiles').addEventListener('keydown', e => { const t = e.target.closest('[data-g]'); if (t && e.key === 'Enter') open(t.dataset.g); });
+document.querySelectorAll('.side button').forEach(b => b.onclick = () => {
+  filter = b.dataset.f; document.querySelectorAll('.side button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderTiles();
+});
+
+/* bonus wheel */
+const WHEEL = [50000, 100000, 25000, 250000, 50000, 500000, 75000, 1000000];
+const BONUS_MS = 3 * 3600e3;
+const bonusLeft = () => P.lastBonus + BONUS_MS - Date.now();
+const hms = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+function wheelSvg(small) {
+  const n = WHEEL.length, cols = ['#ffc531', '#ff3d8b', '#2fd67b', '#2fa8ff'];
+  let s = '';
+  WHEEL.forEach((v, i) => {
+    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2 - Math.PI / n, a1 = a0 + 2 * Math.PI / n;
+    const p = a => (50 + 48 * Math.cos(a)).toFixed(2) + ' ' + (50 + 48 * Math.sin(a)).toFixed(2);
+    s += `<path d="M50 50L${p(a0)}A48 48 0 0 1 ${p(a1)}z" fill="${cols[i % 4]}" stroke="#fff" stroke-width="1.5"/>`;
+    if (!small) { const am = (a0 + a1) / 2, deg = am * 180 / Math.PI; s += `<text x="${(50 + 30 * Math.cos(am)).toFixed(1)}" y="${(50 + 30 * Math.sin(am)).toFixed(1)}" transform="rotate(${deg + 90} ${(50 + 30 * Math.cos(am)).toFixed(1)} ${(50 + 30 * Math.sin(am)).toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-family="Luckiest Guy" font-size="7" fill="#fff" stroke="#0007" stroke-width="1.5" paint-order="stroke">${v >= 1e6 ? '1M' : v / 1000 + 'K'}</text>`; }
+  });
+  return s + '<circle cx="50" cy="50" r="10" fill="#2a0d68" stroke="#fff" stroke-width="3"/><circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="3"/>';
+}
+async function spinWheel() {
+  if (bonusLeft() > 0) { await modal(`<h2 class="disp">Bonus wheel</h2><p>Your next free spin is ready in</p><div class="big disp">${hms(bonusLeft())}</div>`, [{ t: 'OK', v: 1 }]); return; }
+  const idx = Math.floor(Math.random() * WHEEL.length);
+  const p = modal(`<h2 class="disp">Bonus wheel</h2><div class="wheel"><svg viewBox="0 0 100 100" id="wsvg">${wheelSvg()}</svg></div><p id="wres">Spinning…</p>`, []);
+  const turn = 360 * 6 - idx * (360 / WHEEL.length);
+  for (let i = 0; i < 20; i++) tone(500 + i * 20, .03, 'square', .03, i * .18);
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('#wsvg').style.transform = `rotate(${turn}deg)`; }));
+  await sleep(4200);
+  P.lastBonus = Date.now(); P.bal += WHEEL[idx]; save(); paintBal(); sfx.big();
+  $('#wres').innerHTML = `You won <b style="color:var(--gold)">${fmt(WHEEL[idx])}</b> coins!`;
+  await sleep(1800); $('#ov').hidden = true; renderTiles();
+}
+$('#bonusBtn').onclick = spinWheel;
+setInterval(() => {
+  const l = bonusLeft();
+  $('#bonusT').textContent = l > 0 ? hms(l) : 'SPIN!';
+  $('#bonusBtn').classList.toggle('ready', l <= 0);
+  const bt = $('#bigT'); if (bt) bt.textContent = l > 0 ? 'Next spin in ' + hms(l) : 'Ready to spin!';
+  const bw = $('#bigW'); if (bw) bw.textContent = l > 0 ? 'COMING SOON' : 'SPIN THE WHEEL';
+}, 1000);
+$('#topBtn').onclick = async () => {
+  if (P.bal >= 100000) { await modal(`<h2 class="disp">Top up</h2><p>Free top-ups unlock when your balance drops under 100,000 coins. Spin the bonus wheel for more!</p>`, [{ t: 'OK', v: 1 }]); return; }
+  P.bal += 1000000; save(); paintBal(); sfx.big(); toast('+1,000,000');
+};
+$('#statsBtn').onclick = () => modal(`<h2 class="disp">Your stats</h2><div class="info"><ul>
+  <li>Level <b>${P.lvl}</b></li><li>Spins played: <b>${fmt(P.st.spins)}</b></li><li>Total bet: <b>${fmt(P.st.wag)}</b></li>
+  <li>Total won: <b>${fmt(P.st.won)}</b></li><li>Returned: <b>${P.st.wag ? (P.st.won / P.st.wag * 100).toFixed(1) : '0'}%</b></li>
+  <li>Free spin features: <b>${P.st.fs}</b></li><li>Biggest win: <b>${fmt(P.st.best)}</b>${P.st.bestGame ? ' on ' + esc(P.st.bestGame) : ''}</li></ul>
+  <p class="note">Play money only. Coins have no cash value and can't be bought or cashed out.</p></div>`, [{ t: 'Close', v: 1 }, { t: 'Reset everything', v: 2, cls: 'pink' }]).then(async v => {
+  if (v !== 2) return;
+  const ok = await modal(`<h2 class="disp">Reset?</h2><p>This sets your coins, level and stats back to the start.</p>`, [{ t: 'Cancel', v: 0 }, { t: 'Reset', v: 1, cls: 'pink' }]);
+  if (ok) { P = structuredClone(DEF); save(); paintBal(); paintLvl(); renderTiles(); }
+});
+
+/* ---------- navigation ---------- */
+let cur = null;
+function show(id) { for (const s of ['lobby', 'slot', 'bingo']) $('#' + s).hidden = s !== id; }
+function open(id) { cur = id; if (THEMES[id].bingo) openBingo(id); else openSlot(id); }
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
+  if (busy || fsActive() || (B && B.state !== 'idle')) { toast(B && B.state !== 'idle' && !busy ? 'Finish your game first' : 'Finish the round first'); return; }
+  auto.n = 0; show('lobby'); renderTiles();
+});
+
+/* ---------- ways slot ---------- */
+let cfg, TH, S = {}, busy = false, auto = { n: 0 }, grid = null;
+const fsActive = () => !!(S.fs && (S.fs.left > 0 || S.fs.pending));
+const T = ms => P.turbo ? ms * .45 : ms;
+function betIdx() { return P.bets[cur] ?? 3; }
+function bet() { return BETS[betIdx()]; }
+function paintBet() { $('#betV').textContent = fmt(bet()); $('#buy').textContent = 'BUY ' + cfg.buy + '×'; }
+
+function openSlot(id) {
+  cfg = GAMES.SLOTS[id]; TH = THEMES[id]; Engine.prepSlot(cfg);
+  S = { fs: null }; auto.n = 0; setAuto();
+  $('#sTitle').textContent = TH.name;
+  $('#slot').style.background = TH.bg;
+  $('#board').style.setProperty('--frame', TH.frame);
+  $('#turbo').setAttribute('aria-pressed', P.turbo);
+  show('slot'); paintBet(); paintBal(); paintFs();
+  grid = { cols: [0, 1, 2, 3, 4, 5].map(() => Array.from({ length: 4 + Math.floor(Math.random() * 3) }, () => RANDSYM[Math.floor(Math.random() * 10)])), top: [0, 1, 2, 3].map(() => RANDSYM[Math.floor(Math.random() * 10)]) };
+  renderGrid(grid); showWays(Engine.waysOf(grid)); fit();
+  msg('Good luck!', 'Up to 200,704 ways to win');
+  $('#wl').textContent = '';
+}
+function fit() {
+  const bw = $('#bw'); if (!bw.offsetParent) return;
+  const r = bw.getBoundingClientRect(), h = Math.min(r.height - 28, (r.width - 6) * 1.25), w = Math.min(r.width - 6, h * 1.25);
+  $('#board').style.width = w + 'px'; $('#board').style.height = h + 'px';
+}
+new ResizeObserver(fit).observe($('#bw'));
+
+const cellH = (s, key, cls = '', d = 0) => `<div class="cell ${cls}" data-k="${key}"${d ? ` style="--d:${d}s"` : ''}>${symSvg(s, TH)}</div>`;
+function renderCol(c, g, newN = -1, land = false) {
+  const col = $('#reels').children[c];
+  col.className = 'col';
+  col.innerHTML = g.cols[c].map((s, i) => cellH(s, c + ':' + i, land ? 'land' : (i < newN ? 'drop' : ''), i < newN ? (newN - i) * .05 : 0)).join('');
+}
+function renderTop(g, newN = -1, land = false) {
+  $('#toprow').innerHTML = g.top.map((s, j) => cellH(s, 't:' + j, land ? 'land' : (newN > 0 && j >= 4 - newN ? 'drop' : ''))).join('');
+}
+function renderGrid(g) {
+  $('#reels').innerHTML = '<div class="col"></div>'.repeat(6);
+  for (let c = 0; c < 6; c++) renderCol(c, g);
+  renderTop(g);
+}
+function showWays(w) { $('#ways').textContent = fmt(w) + ' WAYS'; }
+function msg(b, s) { $('#smsg').innerHTML = `<b class="disp">${esc(b)}</b><span>${esc(s || '')}</span>`; }
+function paintFs() {
+  const on = fsActive();
+  $('#fsbar').classList.toggle('on', on);
+  if (on) $('#fsbar').textContent = `FREE SPINS ${S.fs.n} / ${S.fs.total} · WON ${fmt(S.fs.win)}`;
+  const showM = on ? (cfg.choices || cfg.fsPersist || cfg.multFs) : cfg.multBase;
+  $('#mult').classList.toggle('on', !!showM);
+}
+function setMult(m) { $('#mult').textContent = '×' + m; }
+
+async function animateSpin(g) {
+  const reels = $('#reels').children;
+  const strip = () => Array.from({ length: 12 }, () => cellH(RANDSYM[Math.floor(Math.random() * RANDSYM.length)], '')).join('');
+  for (let c = 0; c < 6; c++) { reels[c].className = 'col spin'; reels[c].innerHTML = `<div class="strip">${strip()}${strip()}</div>`; reels[c].querySelectorAll('.cell').forEach(e => e.style.height = (reels[c].clientHeight / 4) + 'px'); }
+  $('#toprow').innerHTML = '';
+  await sleep(T(320));
+  renderTop(g, -1, true);
+  for (let c = 0; c < 6; c++) {
+    await sleep(T(c ? 130 : 0));
+    renderCol(c, g, -1, true); sfx.stop();
+    if (g.cols[c].includes('S')) sfx.scat();
+  }
+  await sleep(T(220));
+}
+
+function describe(w) {
+  return `<span style="display:inline-flex;align-items:center;gap:4px;margin:0 6px"><span style="width:20px;height:20px;display:inline-block">${symSvg(w.s, TH)}</span>${w.len} reels · ${fmt(w.ways)} ways · ${fmt(w.amt * bet())}</span>`;
+}
+
+async function slotSpin(buyIt) {
+  if (busy) return;
+  const b = bet(), inFs = fsActive();
+  if (!inFs) {
+    const cost = buyIt ? b * cfg.buy : b;
+    if (P.bal < cost) { auto.n = 0; setAuto(); await modal(`<h2 class="disp">Low on coins</h2><p>Lower your bet, spin the bonus wheel, or use a free top-up from the lobby when you're under 100,000.</p>`, [{ t: 'OK', v: 1 }]); return; }
+    wager(cost, cur);
+    if (buyIt) { await startFs(cfg.fsBase, true); return; }
+  } else { S.fs.left--; S.fs.n++; }
+  busy = true; $('#spin').disabled = true; paintFs();
+  $('#wl').textContent = '';
+  if (!inFs) msg('Good luck!', fmt(b) + ' bet');
+  const r = Engine.spinRound(cfg, inFs ? S.fs : null);
+  await animateSpin(r.init);
+  showWays(r.ways);
+  let shown = 0;
+  for (const st of r.steps) {
+    if ($('#mult').classList.contains('on')) setMult(st.mult);
+    document.querySelectorAll('#board .cell').forEach(e => { if (st.hit.includes(e.dataset.k)) e.classList.add('win'); });
+    shown += st.win * b;
+    msg('WIN ' + fmt(inFs ? S.fs.win + shown : shown), st.mult > 1 ? `×${st.mult} multiplier` : `${st.wins.length} winning symbol${st.wins.length > 1 ? 's' : ''}`);
+    $('#wl').innerHTML = st.wins.sort((a, b2) => b2.amt - a.amt).slice(0, 3).map(describe).join('');
+    sfx.win();
+    await sleep(T(900));
+    document.querySelectorAll('#board .cell.win').forEach(e => { e.classList.remove('win'); e.classList.add('pop'); });
+    sfx.pop();
+    await sleep(T(260));
+    for (let c = 0; c < 6; c++) renderCol(c, st.grid, st.newCounts[c]);
+    renderTop(st.grid, st.newTop);
+    showWays(st.ways);
+    await sleep(T(420));
+  }
+  if (inFs) setMult((S.fs.persist ?? cfg.fsPersist) ? S.fs.mult : S.fs.start || 1); else setMult(1);
+  let win = r.total * b;
+  if (inFs) { win = Math.min(win, cfg.maxWin * b - S.fs.win); S.fs.win += win; }
+  else { win = Math.min(win, cfg.maxWin * b); credit(win, cur); }
+  if (!r.steps.length && !inFs) msg('No win', 'Spin again');
+  if (r.scat >= (inFs ? cfg.scatMin - 1 : cfg.scatMin)) {
+    document.querySelectorAll('#reels .cell').forEach(e => { if (e.innerHTML.includes('FREE')) e.classList.add('glow'); });
+    sfx.scat(); await sleep(T(900));
+  }
+  if (!inFs && win >= 10 * b) await bigWin(win, b);
+  paintFs();
+  busy = false; $('#spin').disabled = false;
+  if (r.fsAward) {
+    if (!inFs) { await startFs(r.fsAward, false); return; }
+    S.fs.left += r.fsAward; S.fs.total += r.fsAward; toast('+' + r.fsAward + ' FREE SPINS'); sfx.big(); paintFs();
+  }
+  if (inFs && S.fs.left <= 0) { await endFs(); return; }
+  next();
+}
+async function startFs(n, bought) {
+  P.st.fs++; save();
+  S.fs = { left: n, n: 0, total: n, mult: 1, win: 0 };
+  sfx.big();
+  if (cfg.choices) {
+    const extra = n - cfg.fsBase;
+    const ch = await modal(`<h2 class="disp">Choose your bonus</h2><p>Every choice pays about the same on average. They differ in how swingy they are.</p>`,
+      cfg.choices.map(c => ({ t: `${c.name}<br><small style="font-weight:600">${c.spins + extra} spins · ${c.text}</small>`, v: c })), { auto: auto.n > 0 ? 6000 : 0 });
+    Object.assign(S.fs, { left: ch.spins + extra, total: ch.spins + extra, mult: ch.start, start: ch.start, inc: ch.inc, persist: ch.persist });
+    msg(ch.name + ' chosen', 'Good luck!');
+  } else {
+    await modal(`<h2 class="disp">${n} FREE SPINS</h2><p>${esc(TH.feat)}</p>`, [{ t: 'Start', v: 1 }], { auto: auto.n > 0 || bought ? 2500 : 0 });
+    msg('Free spins', 'Good luck!');
+  }
+  paintFs(); setMult(S.fs.mult);
+  next();
+}
+async function endFs() {
+  const w = S.fs.win, b = bet();
+  S.fs = null; paintFs();
+  credit(w, cur);
+  sfx.big();
+  await modal(`<h2 class="disp">Feature complete</h2><p>Free spins won</p><div class="big disp">${fmt(w)}</div><p>${(w / b).toFixed(1)}× your bet</p>`, [{ t: 'Collect', v: 1 }], { auto: auto.n > 0 ? 3500 : 0 });
+  msg('Total win ' + fmt(w), 'Back to the base game');
+  next();
+}
+function next() {
+  if (fsActive()) { setTimeout(() => slotSpin(), T(500)); return; }
+  if (auto.n > 0 && !$('#slot').hidden) { auto.n--; setAuto(); setTimeout(() => { if (auto.n >= 0 && !$('#slot').hidden) slotSpin(); }, T(400)); }
+  else { auto.n = 0; setAuto(); }
+}
+function setAuto() {
+  $('#auto').setAttribute('aria-pressed', auto.n > 0);
+  $('#auto').textContent = auto.n > 0 ? 'STOP ' + auto.n : 'AUTO';
+}
+$('#spin').onclick = () => { sfx.click(); slotSpin(); };
+$('#auto').onclick = async () => {
+  if (auto.n > 0) { auto.n = 0; setAuto(); return; }
+  const n = await modal(`<h2 class="disp">Autoplay</h2><p>Spins stop early if you trigger free spins and choose to stop, or run out of coins.</p>`, [10, 25, 50, 100].map(v => ({ t: v + ' spins', v })).concat([{ t: 'Cancel', v: 0, cls: '' }]));
+  if (n) { auto.n = n; setAuto(); if (!busy) { auto.n--; setAuto(); slotSpin(); } }
+};
+$('#turbo').onclick = () => { P.turbo = !P.turbo; save(); $('#turbo').setAttribute('aria-pressed', P.turbo); };
+$('#buy').onclick = async () => {
+  if (busy || fsActive()) return;
+  const v = await modal(`<h2 class="disp">Buy free spins</h2><p>Go straight to ${cfg.fsBase} free spins.</p><div class="big disp">${fmt(bet() * cfg.buy)}</div><p class="note">${cfg.buy}× your bet</p>`, [{ t: 'Buy', v: 1 }, { t: 'Cancel', v: 0, cls: '' }]);
+  if (v) slotSpin(true);
+};
+$('#betD').onclick = () => { if (busy || fsActive()) return; P.bets[cur] = Math.max(0, betIdx() - 1); save(); paintBet(); sfx.click(); };
+$('#betU').onclick = () => { if (busy || fsActive()) return; P.bets[cur] = Math.min(BETS.length - 1, betIdx() + 1); save(); paintBet(); sfx.click(); };
+$('#sInfo').onclick = () => {
+  const b = bet(), pays = cfg.pays;
+  const row = s => `<div>${symSvg(s, TH)}<span>${[6, 5, 4, 3, 2].filter(n => pays[s][n]).map(n => `${n} reels: <b>${fmt(pays[s][n] * cfg.k * b)}</b>`).join('<br>')}</span></div>`;
+  modal(`<h2 class="disp">${esc(TH.name)}</h2><div class="info"><ul>
+    <li>Six reels show 2 to 7 symbols each spin, plus a top reel above reels 2–5. Multiply the symbol counts together to get the ways to win, up to 200,704.</li>
+    <li>Wins pay left to right on adjacent reels from the first reel. Each pay below is per way at your current bet. More ways on the same symbol multiply the win.</li>
+    <li>Winning symbols vanish and new ones drop in (cascades) until no new wins appear.</li>
+    <li>Wilds land on reels 2–5 and the top reel, and stand in for every symbol except free spins.</li>
+    <li>4 or more FREE SPINS symbols award ${cfg.choices ? 'the bonus of your choice' : cfg.fsBase + ' free spins'}, +${cfg.fsExtra} for each extra one. 3 or more during the feature add ${cfg.fsRetrig} more.</li>
+    <li>${esc(TH.feat)}</li>
+    <li>Max win ${fmt(cfg.maxWin)}× bet. Return to player is about 96% over a very long run, measured from 300,000 simulated spins.</li></ul></div>
+    <div class="pt">${['P1', 'P2', 'P3', 'P4', 'P5', 'A', 'K', 'Q', 'J', 'T'].map(row).join('')}</div>`, [{ t: 'Close', v: 1 }]);
+};
+
+/* ---------- slots bingo ---------- */
+let B = null, bcfg;
+function bbet() { return BETS[P.bets[cur] ?? 3]; }
+function openBingo(id) {
+  bcfg = GAMES.BINGO[id]; Engine.prepBingo(bcfg); TH = THEMES[id];
+  $('#bTitle').textContent = TH.name; $('#bingo').style.background = TH.bg;
+  B = { state: 'idle', card: Engine.newCard(), m: Array(25).fill(false), left: 0, pend: [], lines: 0, extras: 0, coin: 0, price: 0 };
+  $('#breel').innerHTML = [0, 1, 2, 3, 4].map(c => `<div class="rc">${'BINGO'[c]}</div>`).join('');
+  show('bingo'); paintBal(); paintBingo();
+  bmsg(TH.name, TH.feat);
+}
+function bmsg(b, s) { $('#bmsg').innerHTML = `<b class="disp">${esc(b)}</b><span>${esc(s || '')}</span>`; }
+function lineCells() {
+  const set = new Set();
+  for (const l of Engine.LINES) if (l.every(i => B.m[i])) l.forEach(i => set.add(i));
+  return set;
+}
+function eligible() {
+  const e = new Set();
+  for (const j of B.pend) for (let i = 0; i < 25; i++) if (!B.m[i] && (j === null || i % 5 === j)) e.add(i);
+  return e;
+}
+function paintBingo() {
+  const ln = lineCells(), el = eligible();
+  const cells = B.card.flat().map((n, i) => `<button class="bc${B.m[i] ? ' m' : ''}${ln.has(i) ? ' ln' : ''}${el.has(i) ? ' el' : ''}" data-i="${i}" aria-label="Number ${n}">${n}</button>`).join('');
+  $('#bgrid').innerHTML = cells;
+  const b = bbet();
+  $('#ladder').innerHTML = bcfg.ladder.map((x, i) => i && x ? `<div class="${B.lines >= i ? 'got' : ''}${nextRung() === i ? ' next' : ''}"><span>${i === 12 ? 'Full house' : i + ' lines'}</span><b>${fmt(x * bcfg.k * b)}</b></div>` : '').join('');
+  $('#bbetV').textContent = fmt(b);
+  $('#bbet').style.opacity = B.state === 'idle' ? 1 : .5;
+  const sp = $('#bspin');
+  $('#bleft').innerHTML = B.state === 'idle' ? `${bcfg.spins}<small>spins per game</small>` : `${B.left}<small>spins left · ${B.lines} line${B.lines === 1 ? '' : 's'}</small>`;
+  sp.classList.remove('stop');
+  if (B.state === 'idle') { sp.textContent = 'PLAY'; sp.disabled = busy; }
+  else if (B.state === 'play') { sp.textContent = 'SPIN'; sp.disabled = busy || B.pend.length > 0; }
+  else { sp.textContent = 'COLLECT'; sp.classList.add('stop'); sp.disabled = busy || B.pend.length > 0; sp.style.fontSize = 'clamp(14px,2.6vh,18px)'; }
+  if (B.state !== 'end') sp.style.fontSize = '';
+  $('#bauto').hidden = !B.pend.length;
+  const ex = $('#bextra');
+  ex.hidden = !(B.state === 'end' && !B.pend.length && B.extras < bcfg.maxExtra && B.lines < 12);
+  ex.textContent = `Extra spin ${fmt(B.price)} (${bcfg.maxExtra - B.extras} left)`;
+}
+function nextRung() { for (let i = B.lines + 1; i <= 12; i++) if (bcfg.ladder[i]) return i; return -1; }
+function curPrize() { return Engine.prize(bcfg, B.lines) * bbet(); }
+
+const DEVIL = '<svg viewBox="0 0 100 100"><path d="M20 30 10 4l26 16M80 30l10-26-26 16" fill="#b0102a"/><circle cx="50" cy="56" r="34" fill="#e3263d"/><path d="M30 46l14 6M70 46l-14 6" stroke="#000" stroke-width="5" stroke-linecap="round"/><path d="M32 68q18 16 36 0" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+const JOKER = (c, t) => `<svg viewBox="0 0 100 100"><path d="M14 74 10 24l22 22 18-34 18 34 22-22-4 50z" fill="${c}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="10" cy="22" r="7" fill="#ffc531"/><circle cx="50" cy="10" r="7" fill="#ffc531"/><circle cx="90" cy="22" r="7" fill="#ffc531"/><text x="50" y="94" text-anchor="middle" font-family="Luckiest Guy" font-size="${t.length > 5 ? 15 : 20}" fill="#2a0d68">${t}</text></svg>`;
+function stopHtml(s) {
+  if (s.t === 'n') return String(s.n);
+  if (s.t === 'J') return JOKER('#7a5cff', 'JOKER');
+  if (s.t === 'SJ') return JOKER('#ff3d8b', 'SUPER');
+  if (s.t === 'D') return DEVIL;
+  if (s.t === 'FS') return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2fd67b" stroke="#fff" stroke-width="4"/><text x="50" y="46" text-anchor="middle" font-family="Luckiest Guy" font-size="22" fill="#fff">FREE</text><text x="50" y="70" text-anchor="middle" font-family="Luckiest Guy" font-size="22" fill="#fff">SPIN</text></svg>`;
+  if (s.t === 'C') return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#ffc531" stroke="#a86c00" stroke-width="6"/><text x="50" y="62" text-anchor="middle" font-family="Luckiest Guy" font-size="${s.v < .1 ? 26 : 32}" fill="#7a4a00">${s.v}×</text></svg>`;
+}
+async function bingoSpin() {
+  if (busy) return;
+  busy = true; B.left--; paintBingo();
+  const stops = Engine.spinBingo(bcfg);
+  const rc = $('#breel').children;
+  for (const r of rc) r.classList.add('spin');
+  const iv = setInterval(() => { [...rc].forEach((r, c) => { if (r.classList.contains('spin')) r.textContent = c * 15 + 1 + Math.floor(Math.random() * 15); }); }, 60);
+  await sleep(T(450));
+  const before = Engine.countLines(B.m);
+  for (let c = 0; c < 5; c++) {
+    await sleep(T(170));
+    const s = stops[c];
+    rc[c].classList.remove('spin'); rc[c].innerHTML = stopHtml(s); sfx.stop();
+    if (s.t === 'n') {
+      for (let r = 0; r < 5; r++) if (B.card[r][c] === s.n && !B.m[r * 5 + c]) { B.m[r * 5 + c] = true; sfx.mark(); }
+    } else if (s.t === 'J') B.pend.push(c);
+    else if (s.t === 'SJ') B.pend.push(null);
+    else if (s.t === 'FS') { B.left++; toast('+1 SPIN'); }
+    else if (s.t === 'C') { const w = s.v * bbet(); B.coin += w; credit(w, cur); toast('+' + fmt(w)); }
+    else if (s.t === 'D') sfx.devil();
+    paintBingo();
+  }
+  clearInterval(iv);
+  B.pend = B.pend.filter(j => j === null ? B.m.some(x => !x) : [0, 1, 2, 3, 4].some(r => !B.m[r * 5 + j]));
+  busy = false;
+  afterMarks(before);
+}
+function afterMarks(before) {
+  B.lines = Engine.countLines(B.m);
+  if (B.lines > before) { sfx.big(); toast(B.lines === 12 ? 'FULL HOUSE!' : (B.lines - before > 1 ? (B.lines - before) + '× ' : '') + 'BINGO!'); }
+  if (B.pend.length) bmsg('Joker!', 'Tap a glowing number to mark it');
+  else if (B.left <= 0 || B.lines === 12) toEnd();
+  else bmsg(curPrize() ? 'Prize ' + fmt(curPrize()) : 'Keep going', nextRung() > 0 ? `${nextRung()} lines pays ${fmt(bcfg.ladder[nextRung()] * bcfg.k * bbet())}` : '');
+  paintBingo();
+}
+function toEnd() {
+  B.state = 'end';
+  B.price = B.lines < 12 && B.extras < bcfg.maxExtra ? Math.max(10, Math.round(Engine.extraPrice(bcfg, B.card, B.m, 400) * bbet() / 10) * 10) : 0;
+  bmsg('Prize ' + fmt(curPrize()), B.lines === 12 ? 'Full house!' : 'Collect, or buy an extra spin');
+}
+$('#bcard').addEventListener('click', e => {
+  const c = e.target.closest('.bc'); if (!c || busy) return;
+  const i = +c.dataset.i; if (B.m[i]) return;
+  let k = B.pend.indexOf(i % 5); if (k < 0) k = B.pend.indexOf(null); if (k < 0) return;
+  const before = Engine.countLines(B.m);
+  B.pend.splice(k, 1); B.m[i] = true; sfx.mark();
+  B.pend = B.pend.filter(j => j === null ? B.m.some(x => !x) : [0, 1, 2, 3, 4].some(r => !B.m[r * 5 + j]));
+  afterMarks(before);
+});
+$('#bauto').onclick = () => {
+  const before = Engine.countLines(B.m);
+  B.pend.sort((a, b) => (a === null) - (b === null));
+  for (const j of B.pend) { const i = Engine.bestCell(B.m, j === null ? [...Array(25).keys()] : [0, 1, 2, 3, 4].map(r => r * 5 + j)); if (i >= 0) B.m[i] = true; }
+  B.pend = []; sfx.mark(); afterMarks(before);
+};
+$('#bspin').onclick = async () => {
+  if (busy) return; sfx.click();
+  if (B.state === 'idle') {
+    if (P.bal < bbet()) { await modal(`<h2 class="disp">Low on coins</h2><p>Lower your bet or spin the bonus wheel.</p>`, [{ t: 'OK', v: 1 }]); return; }
+    wager(bbet(), cur);
+    B.state = 'play'; B.left = bcfg.spins; B.extras = 0; B.coin = 0; B.lines = 0;
+    bmsg('Good luck!', 'Spin to drop numbers on your card');
+    paintBingo(); bingoSpin(); return;
+  }
+  if (B.state === 'play') { bingoSpin(); return; }
+  const w = curPrize(); credit(w, cur);
+  const total = w + B.coin, b = bbet();
+  if (total >= 10 * b) await bigWin(total, b); else if (w) { sfx.win(); toast('+' + fmt(w)); }
+  B = { state: 'idle', card: Engine.newCard(), m: Array(25).fill(false), left: 0, pend: [], lines: 0, extras: 0, coin: 0, price: 0 };
+  bmsg(total ? 'You won ' + fmt(total) : 'No prize this time', 'New card ready');
+  paintBingo();
+};
+$('#bextra').onclick = () => {
+  if (busy || B.state !== 'end') return;
+  if (P.bal < B.price) { toast('Not enough coins'); return; }
+  P.bal -= B.price; P.st.wag += B.price; paintBal(); save();
+  B.extras++; B.left = 1; B.state = 'play';
+  bingoSpin().then(() => { if (B.state === 'play' && B.left <= 0 && !B.pend.length) { toEnd(); paintBingo(); } });
+};
+const bbetStep = d => { if (B.state !== 'idle' || busy) return; P.bets[cur] = Math.max(0, Math.min(BETS.length - 1, (P.bets[cur] ?? 3) + d)); save(); sfx.click(); paintBingo(); };
+$('#bbetD').onclick = () => bbetStep(-1);
+$('#bbetU').onclick = () => bbetStep(1);
+$('#bInfo').onclick = () => modal(`<h2 class="disp">${esc(TH.name)}</h2><div class="info"><ul>
+  <li>Press Play to buy a card. You get ${bcfg.spins} spins of a 5-reel slot that sits above the card's columns.</li>
+  <li>A number on a reel that matches a number in the column below it gets marked.</li>
+  <li><b>Joker</b>: tap any number in that column. <b>Super joker</b>: tap any number on the card. <b>Free spin</b>: +1 spin. <b>Coin</b>: instant win of that many times your bet. <b>Devil</b>: blocks that reel.</li>
+  <li>Complete rows, columns and the two diagonals (12 lines in all) to climb the prize ladder. Fill every number for the full house.</li>
+  <li>When your spins run out you can collect, or buy up to ${bcfg.maxExtra} extra spins. Each price is worked out from your card, so it costs more when you're close to a big jump up the ladder.</li>
+  <li>Return to player is about 93% from the starting spins, measured from 75,000 simulated cards with best joker picks.</li></ul></div>`, [{ t: 'Close', v: 1 }]);
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || !$('#ov').hidden) return;
+  if (!$('#slot').hidden) { e.preventDefault(); slotSpin(); }
+  else if (!$('#bingo').hidden) { e.preventDefault(); $('#bspin').click(); }
+});
+
+/* ---------- start ---------- */
+paintSnd(); paintBal(); paintLvl(); renderTiles();
+}
+</script>
+</body>
+</html>
