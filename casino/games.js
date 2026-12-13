@@ -30,7 +30,7 @@
       pays: { P1: [0, 0, .5, 1.5, 3, 6, 15], P2: [0, 0, 0, 1, 2, 4, 8], P3: [0, 0, 0, .75, 1.5, 3, 6], P4: [0, 0, 0, .5, 1, 2, 4], P5: [0, 0, 0, .4, .75, 1.5, 3], ...lows },
     },
     legion: {
-      k: 0.1756, buy: 70, scatMin: 4, fsBase: 0, fsExtra: 1, fsRetrig: 4, maxWin: 15000,
+      k: 0.178, buy: 71, scatMin: 4, fsBase: 1, fsExtra: 1, fsRetrig: 4, maxWin: 15000,
       multBase: 0, multFs: 1, fsPersist: true, heights: heightsStd, wheelBonus: true,
       weights: { P1: 3, P2: 4, P3: 5, P4: 6, P5: 7, A: 10, K: 10, Q: 11, J: 12, T: 13, W: 2.2, S: 1.6 },
       pays: { P1: [0, 0, .5, 1.5, 3, 6, 15], P2: [0, 0, 0, 1, 2, 4, 8], P3: [0, 0, 0, .75, 1.5, 3, 6], P4: [0, 0, 0, .5, 1, 2, 4], P5: [0, 0, 0, .4, .75, 1.5, 3], ...lows },

@@ -173,6 +173,28 @@ section[hidden]{display:none}
 .cell.win::before{background:radial-gradient(#fff8,#ffc53144 55%,transparent 72%)!important;box-shadow:0 0 0 3px #ffe27a,0 0 18px #ffc531!important}
 .spinbtn{background:radial-gradient(circle at 40% 28%,#b4ffc6,#21c766 45%,#0a7a3a)!important;border:5px solid #ffe27a!important;box-shadow:0 6px 0 #6b4200,0 0 0 3px #3a1a00,0 0 28px #ffc53166!important}
 .spinbtn svg{width:58%;height:58%}
+/* roman bonus theme */
+.box.roman{background:radial-gradient(ellipse at 50% 0%,#8a2012,#3a0805 60%,#1a0302)!important;border-style:solid;border-width:30px 24px 22px;border-image:var(--fimg) 221 240 177 239 stretch;border-radius:0;box-shadow:0 0 80px #ffb30055;padding:6px 14px 14px;max-width:min(520px,100%)}
+.box.roman h2{background:linear-gradient(#fff7cf,#ffc531 45%,#c97a00 55%,#ffe27a);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 3px 0 #3a0805) drop-shadow(0 0 10px #000)}
+.box.roman p{color:#ffe9c4}
+.box.roman .btn,.box.roman .btn.gold{background:linear-gradient(#ffe48a,#e0a020 50%,#a86c00);color:#3a0805;border:2px solid #fff3c0;font:400 19px "Luckiest Guy";padding:10px 26px;border-radius:14px;box-shadow:0 4px 0 #5a2a00,0 0 16px #ffc53166}
+.box.roman .big{color:#fff;text-shadow:0 4px 0 #8a2012,0 0 22px #ffc531}
+.rwheel{position:relative;width:min(74vmin,340px);aspect-ratio:1;margin:4px auto 0}
+.rwheel>svg{width:100%;height:100%;filter:drop-shadow(0 8px 16px #000c)}
+.rwheel .ptr{position:absolute;left:50%;top:-5%;width:12%;transform:translateX(-50%);z-index:2;transform-origin:50% 20%;filter:drop-shadow(0 3px 3px #000)}
+.rwheel .ptr.f{animation:flick .14s ease-out}
+@keyframes flick{40%{transform:translateX(-50%) rotate(-14deg)}}
+.bulb{fill:#fff6b0;animation:bulb .5s steps(1) infinite}
+.bulb:nth-child(2n){animation-delay:.25s}
+@keyframes bulb{50%{fill:#e3263d}}
+.hitseg{fill:#fff;opacity:.35;animation:hit .45s ease-in-out infinite alternate}
+@keyframes hit{to{opacity:.05}}
+.imgbtn{width:clamp(84px,22vmin,120px);aspect-ratio:1;border-radius:50%;background:center/contain no-repeat;filter:drop-shadow(0 6px 8px #000a);animation:pulse 1.2s infinite}
+.imgbtn[disabled]{animation:none;filter:grayscale(.6) brightness(.7)}
+.banner{font-size:clamp(30px,8vmin,46px);background:linear-gradient(#fff7cf,#ffc531 45%,#c97a00 55%,#ffe27a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a0805) drop-shadow(0 0 12px #ffc531);animation:pop2 .5s ease-out;width:100%}
+@keyframes pop2{from{transform:scale(.3)}70%{transform:scale(1.15)}}
+.fsnum{font-size:clamp(70px,22vmin,120px);line-height:1;background:linear-gradient(#fff7cf,#ffc531 45%,#c97a00 55%,#ffe27a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #3a0805) drop-shadow(0 0 20px #ffc531);animation:pop2 .6s ease-out}
+.multbadge{display:inline-block;margin:10px 0 2px;font-size:34px;color:#fff;background:radial-gradient(circle at 40% 30%,#e8402a,#5a0806);border:3px solid #ffc531;border-radius:50%;width:84px;height:84px;line-height:84px;box-shadow:0 0 20px #ffc53188}
 /* overlays */
 .ov{position:fixed;inset:0;background:#0a0220d9;display:grid;place-items:center;z-index:50;padding:16px;animation:fade .2s}
 .ov[hidden]{display:none}
@@ -490,6 +512,7 @@ function toast(t) {
 /* ---------- overlays ---------- */
 function modal(html, buttons, opts = {}) {
   return new Promise(res => {
+    $('#ovb').className = 'box' + (roman() ? ' roman' : '');
     $('#ovb').innerHTML = html + (buttons.length ? `<div class="acts">${buttons.map((b, i) => `<button class="btn ${b.cls || 'gold'}" data-i="${i}">${b.t}</button>`).join('')}</div>` : '');
     $('#ov').hidden = false;
     const done = v => { $('#ov').hidden = true; clearTimeout(tm); res(v); };
@@ -624,7 +647,7 @@ function openSlot(id) {
   $('#scene').innerHTML = A ? `<picture><source media="(orientation:portrait)" srcset="${au(A.bgP)}"><img class="bgimg" src="${au(A.bgL)}" alt=""></picture><div class="shade"></div>` : SCENES[id] ? SCENES[id]() : '';
   $('#logo').innerHTML = A ? `<img src="${au(A.logo)}" alt="${esc(TH.name)}">` : esc(TH.name);
   $('#board').classList.toggle('imgframe', !!A);
-  $('#board').style.setProperty('--fimg', A ? `url(${au(A.frame)})` : 'none');
+  document.documentElement.style.setProperty('--fimg', A ? `url(${au(A.frame)})` : 'none');
   $('#spin').classList.toggle('imgspin', !!A);
   $('#spin').style.setProperty('--simg', A ? `url(${au(A.spin)})` : 'none');
   $('#board').style.setProperty('--frame', TH.frame);
@@ -823,18 +846,57 @@ function segWheel() {
   });
   return s + '<circle cx="50" cy="50" r="11" fill="#3d0a0a" stroke="#ffc531" stroke-width="3"/><circle cx="50" cy="50" r="48" fill="none" stroke="#ffc531" stroke-width="3"/>';
 }
+const roman = () => !!(TH && TH.art && $('#bingo').hidden && !$('#slot').hidden);
+const SEGI = { fs: 's', super: 'coin', shield: 'p2', chariot: 'p3' };
+const SEGG = { fs: ['#e8402a', '#5a0806'], super: ['#fff0a0', '#b87900'], shield: ['#4a8bff', '#0a1f6b'], chariot: ['#3be08a', '#0a4a24'] };
+function romanWheel() {
+  const n = SEG.length, A = 360 / n, P = a => [(50 * Math.sin(a * Math.PI / 180)).toFixed(2), (-50 * Math.cos(a * Math.PI / 180)).toFixed(2)];
+  let defs = '', seg = '', bulbs = '';
+  for (const [k, [a, b]] of Object.entries(SEGG)) defs += `<radialGradient id="rw${k}" cx="0" cy="0" r="52" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></radialGradient>`;
+  SEG.forEach((t, i) => {
+    const a0 = i * A - A / 2, a1 = a0 + A, [x0, y0] = P(a0), [x1, y1] = P(a1);
+    seg += `<path d="M0 0L${x0} ${y0}A50 50 0 0 1 ${x1} ${y1}z" fill="url(#rw${t})"/><g transform="rotate(${i * A})"><image href="${artUrl(TH, SEGI[t])}" x="-10.5" y="-40" width="21" height="21"/><text y="-42.5" text-anchor="middle" font-family="Luckiest Guy" font-size="5" fill="${t === 'super' ? '#3a1600' : '#fff'}" stroke="${t === 'super' ? '#fff6' : '#0008'}" stroke-width="1.2" paint-order="stroke">${SEGS[t]}</text><path d="M0 -50V-13" transform="rotate(${A / 2})" stroke="#ffe27a" stroke-width="1.2"/></g>`;
+  });
+  for (let i = 0; i < 20; i++) { const [x, y] = P(i * 18).map(v => v * 1.1); bulbs += `<circle class="bulb" cx="${x}" cy="${y}" r="2.2"/>`; }
+  return `<svg viewBox="-60 -60 120 120" id="lw"><defs>${defs}<linearGradient id="rwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".35" stop-color="#ffc531"/><stop offset=".6" stop-color="#8a5200"/><stop offset="1" stop-color="#ffe48a"/></linearGradient></defs>
+    <circle r="59" fill="url(#rwg)"/><circle r="52" fill="#3a0805"/>${bulbs}${seg}<circle r="50" fill="none" stroke="#ffe27a" stroke-width="1.5"/>
+    <g id="rwhit"></g><circle r="15" fill="url(#rwg)" stroke="#5a2a00" stroke-width="1"/><image href="${artUrl(TH, 'p1')}" x="-12" y="-13" width="24" height="24"/></svg>`;
+}
 async function legionBonus() {
   const idx = Math.floor(Math.random() * SEG.length), t = SEG[idx];
-  modal(`<h2 class="disp">Bonus wheel</h2><div class="wheel"><svg viewBox="0 0 100 100" id="lw">${segWheel()}</svg></div><p id="lwr">Spinning…</p>`, []);
+  modal(`<h2 class="disp">Bonus Wheel</h2><p>Spin the wheel to reveal your bonus</p>
+    <div class="rwheel"><div class="ptr" id="ptr"><svg viewBox="0 0 30 36"><path d="M15 34 3 8a12 12 0 1 1 24 0z" fill="url(#ptrg)" stroke="#5a2a00" stroke-width="1.5"/><circle cx="15" cy="11" r="5" fill="#e3263d" stroke="#fff6" stroke-width="1"/><defs><linearGradient id="ptrg" x1="0" x2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffc531"/><stop offset="1" stop-color="#a86c00"/></linearGradient></defs></svg></div>${romanWheel()}</div>
+    <div id="lwr" class="acts"><button class="imgbtn" id="wspin" aria-label="Spin the wheel" style="background-image:url(${artUrl(TH, 'spin')})"></button></div>`, []);
   $('#ov').onclick = null;
-  for (let i = 0; i < 20; i++) tone(500 + i * 25, .03, 'square', .03, i * .18);
-  requestAnimationFrame(() => requestAnimationFrame(() => { $('#lw').style.transform = `rotate(${360 * 6 - idx * 36}deg)`; }));
-  await sleep(4300);
-  sfx.big(); $('#lwr').innerHTML = `<b class="disp" style="font-size:28px;color:var(--gold)">${SEGN[t]}!</b>`;
-  await sleep(1400);
+  await new Promise(r => $('#wspin').onclick = () => { $('#wspin').disabled = true; r(); });
+  const w = $('#lw'), ptr = $('#ptr');
+  const rot = 360 * 7 - idx * 36 + (Math.random() * 20 - 10);
+  w.style.transition = 'transform 5.6s cubic-bezier(.12,.62,.1,1)';
+  requestAnimationFrame(() => { w.style.transform = `rotate(${rot}deg)`; });
+  let spinning = true, last = -1;
+  const tick = () => {
+    const m = getComputedStyle(w).transform;
+    if (m && m !== 'none') {
+      const [a, b] = m.slice(7, -1).split(',').map(Number);
+      const seg = Math.floor(((Math.atan2(b, a) * 180 / Math.PI + 360 + 18) % 360) / 36);
+      if (seg !== last) { last = seg; tone(1100, .025, 'square', .035); ptr.classList.remove('f'); void ptr.offsetWidth; ptr.classList.add('f'); }
+    }
+    if (spinning) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  await sleep(5700); spinning = false;
+  const A = 36, P = a => [(50 * Math.sin(a * Math.PI / 180)).toFixed(2), (-50 * Math.cos(a * Math.PI / 180)).toFixed(2)];
+  const [x0, y0] = P(idx * A - A / 2), [x1, y1] = P(idx * A + A / 2);
+  $('#rwhit').innerHTML = `<path class="hitseg" d="M0 0L${x0} ${y0}A50 50 0 0 1 ${x1} ${y1}z"/>`;
+  sfx.big(); coinShower(30);
+  $('#lwr').innerHTML = `<div class="banner disp">${SEGN[t]}!</div>`;
+  await sleep(1300);
+  $('#lwr').insertAdjacentHTML('beforeend', `<button class="btn gold" id="wgo">Continue</button>`);
+  await new Promise(r => $('#wgo').onclick = () => { sfx.click(); r(); });
   if (t === 'fs' || t === 'super') {
     const sp = t === 'fs' ? ri(6, 12) : ri(8, 16), st = t === 'fs' ? ri(1, 3) : ri(1, 5);
-    await modal(`<h2 class="disp">${SEGN[t]}</h2><div class="big disp">${sp} spins</div><p>Starting multiplier <b>×${st}</b>. Every cascade adds +1 and it never resets.</p>`, [{ t: 'Start', v: 1 }]);
+    await modal(`<h2 class="disp">${SEGN[t]}</h2><div class="fsnum disp">${sp}</div><p class="disp" style="font-size:22px;color:#ffe27a;margin:0">FREE SPINS</p>
+      <div class="multbadge disp">×${st}</div><p>Starting multiplier. Every cascade adds +1 and it never resets during the feature.</p>`, [{ t: 'Start', v: 1 }]);
     return { spins: sp, start: st };
   }
   return t === 'shield' ? shieldWall() : chariotRace();
@@ -844,6 +906,7 @@ function shieldWall() {
   return new Promise(res => {
     const deck = [2, 3, 4, 5, 5, 6, 8, 10, 15, 'FS', 'X', 'X'].sort(() => Math.random() - .5);
     let total = 0, fs = false, over = false;
+    $('#ovb').className = 'box' + (roman() ? ' roman' : '');
     $('#ovb').innerHTML = `<h2 class="disp">Shield Wall</h2><p>Pick shields to win prizes. Keep going until you find the broken shield.</p><p>Won: <b class="disp" id="swt" style="color:var(--gold);font-size:24px">0×</b></p>
       <div id="sw" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0">${deck.map((_, i) => `<button data-s="${i}" style="aspect-ratio:.85;border-radius:10px;background:#0006;display:grid;place-items:center;padding:4px;font:400 clamp(14px,3.6vh,22px) 'Luckiest Guy'">${TH.art ? `<img src="${artUrl(TH, 'p2')}" alt="" style="width:100%;height:100%;object-fit:contain">` : SHIELD('#b3261e')}</button>`).join('')}</div><div class="acts" id="swa"></div>`;
     $('#ov').hidden = false; $('#ov').onclick = null;
@@ -869,6 +932,7 @@ async function chariotRace() {
   const me = pick - 1;
   const order = [0, 1, 2, 3].sort(() => Math.random() - .5); // order[place] = chariot
   const place = order.indexOf(me);
+  $('#ovb').className = 'box' + (roman() ? ' roman' : '');
   $('#ovb').innerHTML = `<h2 class="disp">Chariot Race</h2><div id="track" style="display:grid;gap:6px;margin:10px 0;width:min(80vw,520px)">${cols.map((c, i) => `<div style="position:relative;height:clamp(30px,8vh,48px);border-radius:8px;background:repeating-linear-gradient(90deg,#c9964f 0 20px,#b8863f 20px 40px);${i === me ? 'outline:3px solid #fff' : ''}"><div data-c="${i}" style="position:absolute;left:0;top:4%;height:92%;transition:left 3.2s cubic-bezier(.4,.1,.3,1)">${CHAR(c)}</div><div style="position:absolute;right:4px;top:0;bottom:0;border-right:5px dashed #fff"></div></div>`).join('')}</div><p id="rr">They're off!</p>`;
   $('#ov').hidden = false; $('#ov').onclick = null;
   for (let i = 0; i < 16; i++) tone(180 + (i % 2) * 40, .05, 'triangle', .06, i * .2);
