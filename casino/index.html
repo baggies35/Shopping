@@ -127,6 +127,36 @@ section[hidden]{display:none}
 .spinsleft{text-align:center;font-size:clamp(22px,4vh,32px);color:var(--gold)}
 .spinsleft small{display:block;font:600 12px Rubik;color:var(--dim)}
 
+/* scenery + polish */
+.scene{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.scene svg{width:100%;height:100%;display:block}
+#slot,#bingo{isolation:isolate}
+#slot .bar,#bingo .bar{background:linear-gradient(#000a,#0006);border-bottom:2px solid #ffc53166;backdrop-filter:blur(4px)}
+.board{border:7px solid transparent!important;background:linear-gradient(180deg,#120700ee,#050200f2) padding-box,linear-gradient(160deg,#fff6c2,var(--frame,#ffc531) 25%,#8a5200 50%,#ffe48a 70%,#a86c00) border-box!important;box-shadow:0 0 0 2px #3a1a00,0 14px 40px #000c,0 0 40px #ffc53133!important}
+.board::before,.board::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffc531 40%,#8a5200);top:-14px;left:-14px;box-shadow:0 2px 4px #000}
+.board::after{left:auto;right:-14px}
+.col{background:linear-gradient(90deg,#ffffff06,#ffffff12 50%,#ffffff06)!important;box-shadow:inset 0 0 0 1px #ffc53122}
+.toprow{background:linear-gradient(#ffc53126,#ffc53108)!important;box-shadow:inset 0 0 0 1px #ffc53155}
+.cell svg{width:94%;height:94%;filter:drop-shadow(0 3px 3px #000a)}
+.ways{background:linear-gradient(#3a1a00,#120700);border:2px solid #ffc531;border-radius:999px;padding:1px 14px;top:-2px!important;font-size:clamp(12px,2.2vh,17px)!important;z-index:3}
+.logo{text-align:center;font-size:clamp(20px,4.6vh,34px);line-height:1;background:linear-gradient(#fff7cf,#ffc531 45%,#c97a00 55%,#ffe27a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a1600) drop-shadow(0 0 10px #000)}
+.msg{background:linear-gradient(#1a0a00e6,#000d);border:2px solid #ffc53199}
+.betrow button{background:radial-gradient(circle at 40% 30%,#8a6bff,#4b1fa8 70%);box-shadow:0 3px 0 #2a0d68}
+.row button,.btn{box-shadow:0 3px 0 #0007}
+.bcard{border:7px solid transparent!important;background:linear-gradient(180deg,#120734ee,#050214f2) padding-box,linear-gradient(160deg,#fff6c2,#ffc531 25%,#8a5200 50%,#ffe48a 70%,#a86c00) border-box!important;box-shadow:0 14px 40px #000c,0 0 40px #ffc53133!important}
+.bc{background:linear-gradient(#7d4cf0,#4b1fa8 60%,#341380)!important;box-shadow:inset 0 2px 0 #ffffff40,0 3px 0 #0006}
+.bc.m{background:radial-gradient(circle at 40% 30%,#fff3b0,#ffc531 45%,#c98400)!important}
+.bc.el{box-shadow:0 0 0 3px #6be3ff,0 0 16px #6be3ff!important}
+.bc.ln{box-shadow:0 0 0 3px var(--pink),0 0 14px var(--pink)!important}
+@media (orientation:portrait){.logo{display:none}}
+.floatwin{position:absolute;left:50%;top:45%;z-index:6;pointer-events:none;font-size:clamp(28px,7vh,52px);color:#fff;text-shadow:0 3px 0 #a86c00,0 0 16px #ffc531,0 0 4px #000;white-space:nowrap;opacity:0;transform:translate(-50%,-50%)}
+.floatwin.go{animation:fw 1s ease-out}
+@keyframes fw{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
+.coinfx{position:fixed;top:-40px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc531 45%,#c98400);box-shadow:inset 0 0 0 3px #a86c00;z-index:55;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotateY(1080deg)}}
+.cell.win::before{background:radial-gradient(#fff8,#ffc53144 55%,transparent 72%)!important;box-shadow:0 0 0 3px #ffe27a,0 0 18px #ffc531!important}
+.spinbtn{background:radial-gradient(circle at 40% 28%,#b4ffc6,#21c766 45%,#0a7a3a)!important;border:5px solid #ffe27a!important;box-shadow:0 6px 0 #6b4200,0 0 0 3px #3a1a00,0 0 28px #ffc53166!important}
+.spinbtn svg{width:58%;height:58%}
 /* overlays */
 .ov{position:fixed;inset:0;background:#0a0220d9;display:grid;place-items:center;z-index:50;padding:16px;animation:fade .2s}
 .ov[hidden]{display:none}
@@ -175,6 +205,7 @@ section[hidden]{display:none}
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gdefs"></defs></svg>
 <section id="lobby">
   <div class="bar">
     <div class="pill"><span class="coin"></span><span id="bal">0</span></div>
@@ -199,6 +230,7 @@ section[hidden]{display:none}
 </section>
 
 <section id="slot" hidden>
+  <div class="scene" id="scene"></div>
   <div class="bar gbar">
     <button class="icon" data-back aria-label="Back to lobby"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button>
     <h2 class="disp" id="sTitle"></h2>
@@ -210,17 +242,19 @@ section[hidden]{display:none}
   <div class="stage">
     <div class="boardwrap" id="bw">
       <div class="board" id="board">
+        <div class="floatwin disp" id="fw"></div>
         <div class="ways disp" id="ways"></div>
         <div class="toprow" id="toprow"></div>
         <div class="reels" id="reels"></div>
       </div>
     </div>
     <div class="ctl">
+      <div class="logo disp" id="logo"></div>
       <div class="msg" id="smsg"><b class="disp">Good luck!</b><span>Tap spin to play</span></div>
       <div class="fsbar" id="fsbar"></div>
       <div class="mult disp" id="mult"></div>
       <div class="betrow"><button id="betD" aria-label="Lower bet">−</button><div><small>Total bet</small><b id="betV"></b></div><button id="betU" aria-label="Raise bet">+</button></div>
-      <button class="spinbtn disp" id="spin" aria-label="Spin">SPIN</button>
+      <button class="spinbtn disp" id="spin" aria-label="Spin"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="row sidebtns"><button id="auto" aria-pressed="false">AUTO</button><button id="turbo" aria-pressed="false">TURBO</button><button id="buy">BUY</button></div>
       <div class="wins" id="wl"></div>
     </div>
@@ -228,6 +262,7 @@ section[hidden]{display:none}
 </section>
 
 <section id="bingo" hidden>
+  <div class="scene" id="bscene"></div>
   <div class="bar gbar">
     <button class="icon" data-back aria-label="Back to lobby"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button>
     <h2 class="disp" id="bTitle"></h2>
@@ -321,9 +356,27 @@ const SH = {
   scarab: c => `<path d="M30 44 12 34M28 60H8M30 76l-14 12M70 44l18-10M72 60h20M70 76l14 12" stroke="#3a2a00" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="58" rx="22" ry="28" fill="${c}" ${sk}/><circle cx="50" cy="24" r="11" fill="${c}" ${sk}/><path d="M50 32v54" stroke="#0005" stroke-width="3"/>`,
 };
 const LOWC = { A: '#ff4d6d', K: '#3db6ff', Q: '#b26bff', J: '#2fd67b', T: '#ffa133' };
+function shade(hex, a) {
+  const n = parseInt(hex.slice(1), 16), f = a < 0 ? 0 : 255, t = Math.abs(a);
+  return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (f - v) * t).toString(16).padStart(2, '0')).join('');
+}
+const GC = {};
+function grad(c, kind = 'l') {
+  const id = kind + c.slice(1);
+  if (!GC[id]) {
+    const d = document.getElementById('gdefs');
+    d.insertAdjacentHTML('beforeend', kind === 'l'
+      ? `<linearGradient id="${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${shade(c, .6)}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -.5)}"/></linearGradient>`
+      : `<radialGradient id="${id}" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="${shade(c, -.25)}"/><stop offset="1" stop-color="${shade(c, -.82)}"/></radialGradient>`);
+    GC[id] = `url(#${id})`;
+  }
+  return GC[id];
+}
+const GOLD = () => grad('#ffc531');
 function low(s) {
-  const t = s === 'T' ? '10' : s;
-  return `<svg viewBox="0 0 100 100"><text x="50" y="${s === 'T' ? 70 : 74}" text-anchor="middle" font-family="Luckiest Guy" font-size="${s === 'T' ? 52 : 66}" fill="${LOWC[s]}" stroke="#fff" stroke-width="5" paint-order="stroke">${t}</text></svg>`;
+  const t = s === 'T' ? '10' : s, y = s === 'T' ? 70 : 76, fs = s === 'T' ? 54 : 70;
+  const tx = (a) => `<text x="50" y="${y}" text-anchor="middle" font-family="Luckiest Guy" font-size="${fs}" ${a}>${t}</text>`;
+  return `<svg viewBox="0 0 100 100">${tx(`fill="none" stroke="${GOLD()}" stroke-width="12" stroke-linejoin="round"`)}${tx(`fill="none" stroke="#2a1000" stroke-width="6" stroke-linejoin="round"`)}${tx(`fill="${grad(LOWC[s])}"`)}</svg>`;
 }
 
 /* ---------- game catalogue ---------- */
@@ -342,21 +395,55 @@ const THEMES = {
     feat: 'Wilds can carry ×2, ×3 or ×5. Multiplier wilds multiply every way they are part of. Free spins: wilds land four times as often.' },
   legion: { name: 'Legion of Gold', tag: 'Pick your bonus', bg: 'radial-gradient(ellipse at 50% 0%,#ffcf6a,#b3261e 45%,#3d0a0a)', frame: '#ffc531',
     p: [['helmet', '#ffc531'], ['shield', '#b3261e'], ['sword', '#d8d8e8'], ['laurel', '#2fd67b'], ['chalice', '#ffc531']], sc: '#b3261e',
-    feat: 'Free spins: choose Legion, Centurion or Emperor. Each pays about the same on average. Legion gives steady wins, Emperor is the big gamble.' },
+    feat: 'Bonus wheel: Free Spins, Golden Spins, Shield Wall or Chariot Race. Win the race to fight in the Arena for up to 1,000× your bet.' },
   classic: { name: 'Spin Bingo', tag: 'Slots + bingo', bg: 'radial-gradient(ellipse at 50% 0%,#5fe0ff,#2f6bff 45%,#2a0d68)', frame: '#ffc531', bingo: 1,
     feat: '10 spins to mark a 5×5 card. Jokers let you choose any number in their column.' },
   gold: { name: 'Spin Bingo Gold', tag: '5,000× full house', bg: 'radial-gradient(ellipse at 50% 0%,#fff1a8,#ffb300 40%,#8a3d00)', frame: '#ffffff', bingo: 1,
     feat: '8 spins, but far more jokers and super jokers, and a 5,000× full house.' },
 };
+const SKY = (a, b, c) => `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#sk)"/>`;
+let scn = 0;
+const svgScene = b => { const u = ++scn; return (`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">${b}<rect width="1600" height="900" fill="url(#vig)"/><defs><radialGradient id="vig" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></defs></svg>`).replace(/(id="|url\(#)(sk|vig)/g, `$1$2${u}`); };
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const SCENES = {
+  legion: () => svgScene(SKY('#3a0d2e', '#d0502a', '#ffb347') + `<circle cx="800" cy="560" r="170" fill="#ffd27a" opacity=".9"/><circle cx="800" cy="560" r="260" fill="#ffd27a" opacity=".15"/>
+    <path d="M0 640q300-80 600-20t500 0 500-40V900H0z" fill="#7a2a1a"/>
+    <g fill="#4a1410">${rep(2, k => `<g transform="translate(${k ? 1130 : 40} 0)"><path d="M0 330h430l-215-90z"/><rect x="0" y="330" width="430" height="26"/>${rep(5, i => `<rect x="${16 + i * 86}" y="356" width="44" height="340" rx="6"/><rect x="${8 + i * 86}" y="356" width="60" height="16"/><rect x="${8 + i * 86}" y="680" width="60" height="18"/>`)}<rect x="-20" y="696" width="470" height="30"/></g>`)}</g>
+    <g>${rep(6, i => `<rect x="${110 + i * 280}" y="${720}" width="10" height="180" fill="#3a0d0a"/><path d="M${120 + i * 280} 720h70v110l-35-20-35 20z" fill="#b3261e" stroke="#ffc531" stroke-width="4"/><circle cx="${155 + i * 280}" cy="760" r="14" fill="#ffc531"/>`)}</g>
+    <path d="M0 860h1600v40H0z" fill="#2a0806"/>`),
+  thunder: () => svgScene(SKY('#12062e', '#4a1a7a', '#c4507a') + `${rep(9, i => `<ellipse cx="${(i * 211) % 1600}" cy="${120 + (i % 3) * 60}" rx="${220 + (i % 4) * 40}" ry="70" fill="#2a1050" opacity=".8"/>`)}
+    <path d="M300 120l-60 160h50l-40 150 110-190h-55l45-120z" fill="#ffe27a" opacity=".85"/><path d="M1320 80l-50 140h44l-34 130 95-165h-48l40-105z" fill="#ffe27a" opacity=".7"/>
+    ${rep(10, i => `<ellipse cx="${i * 180}" cy="${790 + (i % 2) * 30}" rx="240" ry="90" fill="#e8d8ff" opacity=".85"/>`)}
+    <g fill="#f4e9ff" opacity=".9"><path d="M560 560h480l-240-90z"/><rect x="560" y="560" width="480" height="20"/>${rep(6, i => `<rect x="${578 + i * 80}" y="580" width="40" height="170" rx="5"/>`)}</g>`),
+  catch: () => svgScene(SKY('#5fd3ff', '#9fe6ff', '#1a7fd1') + `<circle cx="1300" cy="180" r="90" fill="#fff6b0"/>${rep(5, i => `<ellipse cx="${150 + i * 330}" cy="${150 + (i % 2) * 70}" rx="110" ry="34" fill="#fff" opacity=".85"/>`)}
+    <rect y="520" width="1600" height="380" fill="#1a7fd1"/>${rep(8, r => `<path d="M0 ${540 + r * 45}${rep(17, i => `q50 -18 100 0`)}" stroke="#bfefff" stroke-opacity=".5" stroke-width="5" fill="none"/>`)}
+    <path d="M60 520l120-120 40 120zM120 470h200l-30 50H140z" fill="#7a4a1e"/><path d="M1340 900V560h26v340zM1460 900V600h26v300z" fill="#5a3210"/><rect x="1300" y="560" width="260" height="22" fill="#7a4a1e"/>`),
+  sugar: () => svgScene(SKY('#ffd1ec', '#ffa8d8', '#ff7bc0') + `${rep(7, i => `<circle cx="${i * 270}" cy="${880}" r="${200 + (i % 3) * 50}" fill="${['#ff5fa8', '#ffb3dd', '#c86bff'][i % 3]}"/>`)}
+    ${rep(6, i => `<rect x="${120 + i * 270}" y="${520 + (i % 2) * 40}" width="12" height="240" fill="#fff"/><circle cx="${126 + i * 270}" cy="${510 + (i % 2) * 40}" r="56" fill="${['#ff3d8b', '#7a5cff', '#2fd67b', '#ffc531'][i % 4]}" stroke="#fff" stroke-width="8"/>`)}
+    ${rep(14, i => `<circle cx="${(i * 137) % 1600}" cy="${60 + (i * 53) % 300}" r="${6 + (i % 3) * 4}" fill="#fff" opacity=".7"/>`)}`),
+  pharaoh: () => svgScene(SKY('#1a1040', '#7a3a6a', '#f0a050') + `<circle cx="1250" cy="200" r="60" fill="#fff6d0" opacity=".9"/>${rep(20, i => `<circle cx="${(i * 173) % 1600}" cy="${30 + (i * 37) % 220}" r="2.5" fill="#fff"/>`)}
+    <path d="M150 700 450 330 750 700z" fill="#c98a3a"/><path d="M450 330 750 700H520z" fill="#8a5a22"/><path d="M900 700l260-320 260 320z" fill="#b87a30"/><path d="M1160 380l260 320h-200z" fill="#7a4a1a"/>
+    <path d="M0 700q400-60 800 0t800-20V900H0z" fill="#e0a85a"/><path d="M0 790q500-50 1000 10t600-10V900H0z" fill="#c98a3a"/>`),
+  classic: () => svgScene(SKY('#0a1a5a', '#2f6bff', '#5fe0ff') + rep(24, i => `<circle cx="${(i * 197) % 1600}" cy="${(i * 113) % 900}" r="${30 + (i % 4) * 18}" fill="${['#ff3d8b', '#ffc531', '#2fd67b', '#fff'][i % 4]}" opacity=".18"/>`)),
+  gold: () => svgScene(SKY('#5a2a00', '#c97a00', '#ffd85c') + rep(24, i => `<circle cx="${(i * 197) % 1600}" cy="${(i * 113) % 900}" r="${30 + (i % 4) * 18}" fill="#fff6b0" opacity=".2"/>`)),
+};
 const ORDER = ['legion', 'thunder', 'classic', 'catch', 'sugar', 'gold', 'pharaoh'];
 
+const gloss = '<path d="M10 22q0-12 12-12h56q12 0 12 12v10Q50 20 10 36z" fill="#fff" opacity=".22"/>';
 function symSvg(s, th) {
   if (s[0] === 'W') {
     const m = s.length > 1 ? s.slice(1) : '';
-    return `<svg viewBox="0 0 100 100"><rect x="4" y="20" width="92" height="60" rx="14" fill="#2fd67b" stroke="#fff" stroke-width="4"/><rect x="10" y="26" width="80" height="48" rx="10" fill="#0e8a45"/><text x="50" y="66" text-anchor="middle" font-family="Luckiest Guy" font-size="34" fill="#fff" stroke="#063" stroke-width="3" paint-order="stroke">WILD</text>${m ? `<circle cx="82" cy="20" r="17" fill="#ff3d8b" stroke="#fff" stroke-width="3"/><text x="82" y="28" text-anchor="middle" font-family="Luckiest Guy" font-size="22" fill="#fff">×${m}</text>` : ''}</svg>`;
+    return `<svg viewBox="0 0 100 100"><rect x="3" y="14" width="94" height="72" rx="16" fill="${grad('#0e8a45', 'r')}" stroke="${GOLD()}" stroke-width="5"/><path d="M50 18l8 10H42zM50 82l8-10H42z" fill="${GOLD()}"/><circle cx="12" cy="50" r="4" fill="#ff3d8b"/><circle cx="88" cy="50" r="4" fill="#ff3d8b"/><text x="50" y="64" text-anchor="middle" font-family="Luckiest Guy" font-size="36" fill="none" stroke="#062a12" stroke-width="7" stroke-linejoin="round">WILD</text><text x="50" y="64" text-anchor="middle" font-family="Luckiest Guy" font-size="36" fill="${GOLD()}">WILD</text><path d="M10 28q0-10 10-10h60q10 0 10 10v4Q50 24 10 36z" fill="#fff" opacity=".2"/>${m ? `<circle cx="80" cy="18" r="17" fill="${grad('#ff3d8b')}" stroke="#fff" stroke-width="3"/><text x="80" y="26" text-anchor="middle" font-family="Luckiest Guy" font-size="21" fill="#fff" stroke="#600" stroke-width="3" paint-order="stroke">×${m}</text>` : ''}</svg>`;
   }
-  if (s === 'S') return `<svg viewBox="0 0 100 100"><path d="M50 2l10 24 26-8-10 25 22 13-24 12 6 26-26-10-14 22-12-22-26 8 8-26L2 54l22-12-10-24 26 8z" fill="${th.sc}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><text x="50" y="50" text-anchor="middle" font-family="Luckiest Guy" font-size="21" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">FREE</text><text x="50" y="70" text-anchor="middle" font-family="Luckiest Guy" font-size="17" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">SPINS</text></svg>`;
-  if (s[0] === 'P') { const [shape, c] = th.p[+s[1] - 1]; return `<svg viewBox="0 0 100 100">${SH[shape](c)}</svg>`; }
+  if (s === 'S') {
+    let rays = '';
+    for (let i = 0; i < 12; i++) rays += `<path d="M50 50 ${50 + 50 * Math.cos(i * Math.PI / 6 - .13)} ${50 + 50 * Math.sin(i * Math.PI / 6 - .13)} ${50 + 50 * Math.cos(i * Math.PI / 6 + .13)} ${50 + 50 * Math.sin(i * Math.PI / 6 + .13)}z" fill="#ffe27a" opacity=".55"/>`;
+    return `<svg viewBox="0 0 100 100">${rays}<circle cx="50" cy="50" r="34" fill="${grad(th.sc, 'r')}" stroke="${GOLD()}" stroke-width="6"/><circle cx="50" cy="50" r="27" fill="none" stroke="#ffe27a" stroke-width="1.5" stroke-dasharray="3 3"/><text x="50" y="49" text-anchor="middle" font-family="Luckiest Guy" font-size="19" fill="${GOLD()}" stroke="#2a1000" stroke-width="4" paint-order="stroke">FREE</text><text x="50" y="68" text-anchor="middle" font-family="Luckiest Guy" font-size="16" fill="#fff" stroke="#2a1000" stroke-width="4" paint-order="stroke">SPINS</text></svg>`;
+  }
+  if (s[0] === 'P') {
+    const [shape, c] = th.p[+s[1] - 1];
+    return `<svg viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="18" fill="${grad(th.tile || c, 'r')}" stroke="${GOLD()}" stroke-width="4"/><rect x="8" y="8" width="84" height="84" rx="14" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/><g transform="translate(11 11) scale(.78)">${SH[shape](grad(c))}</g>${gloss}</svg>`;
+  }
   return low(s);
 }
 const RANDSYM = ['P1', 'P2', 'P3', 'P4', 'P5', 'A', 'K', 'Q', 'J', 'T', 'A', 'K', 'Q', 'J', 'T'];
@@ -393,7 +480,17 @@ function modal(html, buttons, opts = {}) {
     if (opts.bg !== false) $('#ov').onclick = e => { if (e.target.id === 'ov' && !buttons.length) done(); };
   });
 }
+function floatWin(v) { const f = $('#fw'); f.textContent = fmt(v); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+function coinShower(n = 40) {
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div'); c.className = 'coinfx';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.animationDuration = (1.4 + Math.random() * 1.6) + 's'; c.style.animationDelay = Math.random() * 1.2 + 's';
+    const sz = 18 + Math.random() * 18; c.style.width = c.style.height = sz + 'px';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4500);
+  }
+}
 async function bigWin(win, bet) {
+  coinShower(Math.min(90, 20 + Math.round(win / bet)));
   const x = win / bet;
   const tier = x >= 100 ? 'EPIC WIN' : x >= 50 ? 'MEGA WIN' : x >= 25 ? 'SUPER WIN' : 'BIG WIN';
   sfx.big();
@@ -502,7 +599,7 @@ function openSlot(id) {
   cfg = GAMES.SLOTS[id]; TH = THEMES[id]; Engine.prepSlot(cfg);
   S = { fs: null }; auto.n = 0; setAuto();
   $('#sTitle').textContent = TH.name;
-  $('#slot').style.background = TH.bg;
+  $('#slot').style.background = TH.bg; $('#scene').innerHTML = SCENES[id] ? SCENES[id]() : ''; $('#logo').textContent = TH.name;
   $('#board').style.setProperty('--frame', TH.frame);
   $('#turbo').setAttribute('aria-pressed', P.turbo);
   show('slot'); paintBet(); paintBal(); paintFs();
@@ -538,7 +635,7 @@ function paintFs() {
   const on = fsActive();
   $('#fsbar').classList.toggle('on', on);
   if (on) $('#fsbar').textContent = `FREE SPINS ${S.fs.n} / ${S.fs.total} · WON ${fmt(S.fs.win)}`;
-  const showM = on ? (cfg.choices || cfg.fsPersist || cfg.multFs) : cfg.multBase;
+  const showM = on ? (cfg.wheelBonus || cfg.fsPersist || cfg.multFs) : cfg.multBase;
   $('#mult').classList.toggle('on', !!showM);
 }
 function setMult(m) { $('#mult').textContent = '×' + m; }
@@ -581,7 +678,7 @@ async function slotSpin(buyIt) {
   for (const st of r.steps) {
     if ($('#mult').classList.contains('on')) setMult(st.mult);
     document.querySelectorAll('#board .cell').forEach(e => { if (st.hit.includes(e.dataset.k)) e.classList.add('win'); });
-    shown += st.win * b;
+    shown += st.win * b; floatWin(st.win * b);
     msg('WIN ' + fmt(inFs ? S.fs.win + shown : shown), st.mult > 1 ? `×${st.mult} multiplier` : `${st.wins.length} winning symbol${st.wins.length > 1 ? 's' : ''}`);
     $('#wl').innerHTML = st.wins.sort((a, b2) => b2.amt - a.amt).slice(0, 3).map(describe).join('');
     sfx.win();
@@ -617,12 +714,17 @@ async function startFs(n, bought) {
   P.st.fs++; save();
   S.fs = { left: n, n: 0, total: n, mult: 1, win: 0 };
   sfx.big();
-  if (cfg.choices) {
-    const extra = n - cfg.fsBase;
-    const ch = await modal(`<h2 class="disp">Choose your bonus</h2><p>Every choice pays about the same on average. They differ in how swingy they are.</p>`,
-      cfg.choices.map(c => ({ t: `${c.name}<br><small style="font-weight:600">${c.spins + extra} spins · ${c.text}</small>`, v: c })), { auto: auto.n > 0 ? 6000 : 0 });
-    Object.assign(S.fs, { left: ch.spins + extra, total: ch.spins + extra, mult: ch.start, start: ch.start, inc: ch.inc, persist: ch.persist });
-    msg(ch.name + ' chosen', 'Good luck!');
+  if (cfg.wheelBonus) {
+    const extra = n - cfg.fsBase, b = bet();
+    const r = await legionBonus();
+    if (r.cash) {
+      const w = r.cash * b; credit(w, cur);
+      if (w >= 10 * b) await bigWin(w, b); else { sfx.win(); toast('+' + fmt(w)); }
+      msg('Bonus won ' + fmt(w), r.spins ? 'Free spins next!' : 'Back to the base game');
+    }
+    if (!r.spins) { S.fs = null; paintFs(); next(); return; }
+    Object.assign(S.fs, { left: r.spins + extra, total: r.spins + extra, mult: r.start, start: r.start, inc: 1, persist: true });
+    if (!r.cash) msg('Free spins', 'Multiplier ×' + r.start + ', +1 every cascade');
   } else {
     await modal(`<h2 class="disp">${n} FREE SPINS</h2><p>${esc(TH.feat)}</p>`, [{ t: 'Start', v: 1 }], { auto: auto.n > 0 || bought ? 2500 : 0 });
     msg('Free spins', 'Good luck!');
@@ -670,18 +772,116 @@ $('#sInfo').onclick = () => {
     <li>Wins pay left to right on adjacent reels from the first reel. Each pay below is per way at your current bet. More ways on the same symbol multiply the win.</li>
     <li>Winning symbols vanish and new ones drop in (cascades) until no new wins appear.</li>
     <li>Wilds land on reels 2–5 and the top reel, and stand in for every symbol except free spins.</li>
-    <li>4 or more FREE SPINS symbols award ${cfg.choices ? 'the bonus of your choice' : cfg.fsBase + ' free spins'}, +${cfg.fsExtra} for each extra one. 3 or more during the feature add ${cfg.fsRetrig} more.</li>
+    <li>4 or more FREE SPINS symbols award ${cfg.wheelBonus ? 'a spin of the bonus wheel (each extra one adds a free spin if you land free spins)' : cfg.fsBase + ' free spins, +' + cfg.fsExtra + ' for each extra one'}. 3 or more during the feature add ${cfg.fsRetrig} more.</li>
     <li>${esc(TH.feat)}</li>
     <li>Max win ${fmt(cfg.maxWin)}× bet. Return to player is about 96% over a very long run, measured from 300,000 simulated spins.</li></ul></div>
     <div class="pt">${['P1', 'P2', 'P3', 'P4', 'P5', 'A', 'K', 'Q', 'J', 'T'].map(row).join('')}</div>`, [{ t: 'Close', v: 1 }]);
 };
+
+/* ---------- Legion bonus features ---------- */
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const SEG = ['fs', 'shield', 'chariot', 'fs', 'shield', 'super', 'fs', 'shield', 'chariot', 'fs'];
+const SEGN = { fs: 'Free Spins', super: 'Golden Spins', shield: 'Shield Wall', chariot: 'Chariot Race' };
+const SEGS = { fs: 'SPINS', super: 'GOLDEN', shield: 'SHIELDS', chariot: 'CHARIOT' };
+const SEGC = { fs: '#b3261e', super: '#ffc531', shield: '#2f6bff', chariot: '#178a4a' };
+function segWheel() {
+  const n = SEG.length;
+  let s = '';
+  SEG.forEach((t, i) => {
+    const a0 = (i / n) * 2 * Math.PI - Math.PI / 2 - Math.PI / n, a1 = a0 + 2 * Math.PI / n, am = (a0 + a1) / 2;
+    const p = a => (50 + 48 * Math.cos(a)).toFixed(2) + ' ' + (50 + 48 * Math.sin(a)).toFixed(2);
+    const x = (50 + 30 * Math.cos(am)).toFixed(1), y = (50 + 30 * Math.sin(am)).toFixed(1);
+    s += `<path d="M50 50L${p(a0)}A48 48 0 0 1 ${p(a1)}z" fill="${SEGC[t]}" stroke="#ffe08a" stroke-width="1"/>`;
+    s += `<text x="${x}" y="${y}" transform="rotate(${am * 180 / Math.PI} ${x} ${y})" text-anchor="middle" dominant-baseline="middle" font-family="Luckiest Guy" font-size="6.5" fill="${t === 'super' ? '#3a1600' : '#fff'}" stroke="#0006" stroke-width="1" paint-order="stroke">${SEGS[t]}</text>`;
+  });
+  return s + '<circle cx="50" cy="50" r="11" fill="#3d0a0a" stroke="#ffc531" stroke-width="3"/><circle cx="50" cy="50" r="48" fill="none" stroke="#ffc531" stroke-width="3"/>';
+}
+async function legionBonus() {
+  const idx = Math.floor(Math.random() * SEG.length), t = SEG[idx];
+  modal(`<h2 class="disp">Bonus wheel</h2><div class="wheel"><svg viewBox="0 0 100 100" id="lw">${segWheel()}</svg></div><p id="lwr">Spinning…</p>`, []);
+  $('#ov').onclick = null;
+  for (let i = 0; i < 20; i++) tone(500 + i * 25, .03, 'square', .03, i * .18);
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('#lw').style.transform = `rotate(${360 * 6 - idx * 36}deg)`; }));
+  await sleep(4300);
+  sfx.big(); $('#lwr').innerHTML = `<b class="disp" style="font-size:28px;color:var(--gold)">${SEGN[t]}!</b>`;
+  await sleep(1400);
+  if (t === 'fs' || t === 'super') {
+    const sp = t === 'fs' ? ri(6, 12) : ri(8, 16), st = t === 'fs' ? ri(1, 3) : ri(1, 5);
+    await modal(`<h2 class="disp">${SEGN[t]}</h2><div class="big disp">${sp} spins</div><p>Starting multiplier <b>×${st}</b>. Every cascade adds +1 and it never resets.</p>`, [{ t: 'Start', v: 1 }]);
+    return { spins: sp, start: st };
+  }
+  return t === 'shield' ? shieldWall() : chariotRace();
+}
+const SHIELD = c => `<svg viewBox="0 0 100 100"><path d="M50 4 90 16v32q0 34-40 50Q10 82 10 48V16z" fill="${c}" stroke="#ffc531" stroke-width="5" stroke-linejoin="round"/><path d="M50 20v60M28 44h44" stroke="#ffc531" stroke-width="6"/><circle cx="50" cy="44" r="9" fill="#ffc531"/></svg>`;
+function shieldWall() {
+  return new Promise(res => {
+    const deck = [2, 3, 4, 5, 5, 6, 8, 10, 15, 'FS', 'X', 'X'].sort(() => Math.random() - .5);
+    let total = 0, fs = false, over = false;
+    $('#ovb').innerHTML = `<h2 class="disp">Shield Wall</h2><p>Pick shields to win prizes. Keep going until you find the broken shield.</p><p>Won: <b class="disp" id="swt" style="color:var(--gold);font-size:24px">0×</b></p>
+      <div id="sw" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0">${deck.map((_, i) => `<button data-s="${i}" style="aspect-ratio:.85;border-radius:10px;background:#0006;display:grid;place-items:center;padding:4px;font:400 clamp(14px,3.6vh,22px) 'Luckiest Guy'">${SHIELD('#b3261e')}</button>`).join('')}</div><div class="acts" id="swa"></div>`;
+    $('#ov').hidden = false; $('#ov').onclick = null;
+    $('#sw').onclick = async e => {
+      const b = e.target.closest('[data-s]'); if (!b || over || b.dataset.done) return;
+      b.dataset.done = 1;
+      const v = deck[+b.dataset.s];
+      if (v === 'X') {
+        over = true; sfx.devil();
+        b.innerHTML = '<span style="color:#ff6a6a">BROKEN</span>';
+        $('#sw').querySelectorAll('[data-s]').forEach(x => { if (!x.dataset.done) { const w = deck[+x.dataset.s]; x.style.opacity = .4; x.innerHTML = w === 'X' ? 'X' : w === 'FS' ? 'SPINS' : w + '×'; } });
+        $('#swa').innerHTML = `<button class="btn gold">${fs ? 'Collect + free spins' : 'Collect'}</button>`;
+        $('#swa').firstChild.onclick = () => { $('#ov').hidden = true; res(fs ? { cash: total, spins: ri(6, 12), start: ri(1, 3) } : { cash: total }); };
+      } else if (v === 'FS') { fs = true; sfx.big(); b.innerHTML = '<span style="color:#7dff9e">FREE SPINS</span>'; }
+      else { total += v; sfx.win(); b.innerHTML = `<span style="color:var(--gold)">${v}×</span>`; $('#swt').textContent = total + '×'; }
+    };
+  });
+}
+const CHAR = c => `<svg viewBox="0 0 120 60" style="height:100%;width:auto"><path d="M70 14q18-12 34-2l10 10-8 4-10-4-8 22H74z" fill="#7a4a1e"/><path d="M84 46h-6l-4-12h10M98 46h-6l-2-12h10" stroke="#5a3210" stroke-width="5"/><path d="M20 20h36l6 22H24z" fill="${c}" stroke="#ffc531" stroke-width="3"/><path d="M56 32h18" stroke="#ffc531" stroke-width="3"/><circle cx="32" cy="46" r="11" fill="none" stroke="#ffc531" stroke-width="4"/><path d="M32 35v22M21 46h22" stroke="#ffc531" stroke-width="2"/></svg>`;
+async function chariotRace() {
+  const cols = ['#b3261e', '#2f6bff', '#178a4a', '#7a5cff'], names = ['Red', 'Blue', 'Green', 'Purple'];
+  const pick = await modal(`<h2 class="disp">Chariot Race</h2><p>Pick your chariot. 1st place goes to the Arena for up to 1,000×. 2nd wins 20×, 3rd 10×, 4th 5×.</p>`, cols.map((c, i) => ({ t: names[i], v: i + 1, cls: '" style="background:' + c + ';color:#fff' })));
+  const me = pick - 1;
+  const order = [0, 1, 2, 3].sort(() => Math.random() - .5); // order[place] = chariot
+  const place = order.indexOf(me);
+  $('#ovb').innerHTML = `<h2 class="disp">Chariot Race</h2><div id="track" style="display:grid;gap:6px;margin:10px 0;width:min(80vw,520px)">${cols.map((c, i) => `<div style="position:relative;height:clamp(30px,8vh,48px);border-radius:8px;background:repeating-linear-gradient(90deg,#c9964f 0 20px,#b8863f 20px 40px);${i === me ? 'outline:3px solid #fff' : ''}"><div data-c="${i}" style="position:absolute;left:0;top:4%;height:92%;transition:left 3.2s cubic-bezier(.4,.1,.3,1)">${CHAR(c)}</div><div style="position:absolute;right:4px;top:0;bottom:0;border-right:5px dashed #fff"></div></div>`).join('')}</div><p id="rr">They're off!</p>`;
+  $('#ov').hidden = false; $('#ov').onclick = null;
+  for (let i = 0; i < 16; i++) tone(180 + (i % 2) * 40, .05, 'triangle', .06, i * .2);
+  await sleep(80);
+  order.forEach((c, p) => { const el = $(`[data-c="${c}"]`); el.style.transitionDuration = (3 + p * .35) + 's'; el.style.left = 'calc((100% - ' + el.offsetWidth + 'px) * ' + (1 - p * .09) + ')'; });
+  await sleep(4400);
+  const prizes = [0, 20, 10, 5];
+  if (place > 0) {
+    sfx.win();
+    $('#rr').innerHTML = `Your chariot came <b>${['1st', '2nd', '3rd', '4th'][place]}</b>: <b style="color:var(--gold)">${prizes[place]}×</b>`;
+    await sleep(2200); $('#ov').hidden = true;
+    return { cash: prizes[place] };
+  }
+  sfx.big(); $('#rr').innerHTML = `<b class="disp" style="font-size:26px;color:var(--gold)">You won the race! To the Arena!</b>`;
+  await sleep(2000);
+  return { cash: await arena() };
+}
+async function arena() {
+  const ladder = [100, 250, 625, 1000];
+  let lv = 0;
+  while (lv < 3) {
+    const ch = await modal(`<h2 class="disp">Arena Duel</h2><p>Banked prize</p><div class="big disp">${ladder[lv]}×</div><p>Win this duel to raise it to <b>${ladder[lv + 1]}×</b>. Lose and you keep ${ladder[lv]}×.</p>`,
+      [{ t: 'Strike', v: 1 }, { t: 'Lunge', v: 2 }, { t: 'Shield bash', v: 3 }]);
+    const won = Math.random() < 0.53;
+    for (let i = 0; i < 4; i++) tone(300 + i * 90, .06, 'sawtooth', .05, i * .12);
+    await sleep(500);
+    if (!won) { sfx.devil(); await modal(`<h2 class="disp">Defeated</h2><p>Your ${['strike', 'lunge', 'shield bash'][ch - 1]} was blocked. You keep your prize.</p><div class="big disp">${ladder[lv]}×</div>`, [{ t: 'Collect', v: 1 }]); return ladder[lv]; }
+    lv++; sfx.big();
+    if (lv < 3) await modal(`<h2 class="disp">Victory!</h2><p>Your opponent falls. Prize raised to</p><div class="big disp">${ladder[lv]}×</div>`, [{ t: 'Next duel', v: 1 }]);
+  }
+  await modal(`<h2 class="disp">Champion of the Arena</h2><div class="big disp">1,000×</div>`, [{ t: 'Collect', v: 1 }]);
+  return 1000;
+}
 
 /* ---------- slots bingo ---------- */
 let B = null, bcfg;
 function bbet() { return BETS[P.bets[cur] ?? 3]; }
 function openBingo(id) {
   bcfg = GAMES.BINGO[id]; Engine.prepBingo(bcfg); TH = THEMES[id];
-  $('#bTitle').textContent = TH.name; $('#bingo').style.background = TH.bg;
+  $('#bTitle').textContent = TH.name; $('#bingo').style.background = TH.bg; $('#bscene').innerHTML = SCENES[id] ? SCENES[id]() : '';
   B = { state: 'idle', card: Engine.newCard(), m: Array(25).fill(false), left: 0, pend: [], lines: 0, extras: 0, coin: 0, price: 0 };
   $('#breel').innerHTML = [0, 1, 2, 3, 4].map(c => `<div class="rc">${'BINGO'[c]}</div>`).join('');
   show('bingo'); paintBal(); paintBingo();
